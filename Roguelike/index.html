@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🔫 黑心輪盤：違法對決｜Crooked Roulette</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --bg: #080a0c;
+      --bg-warm: #120e0b;
+      --felt: #11241d;
+      --felt-mid: #0d1c17;
+      --felt-deep: #07110e;
+      --surface: rgba(15, 19, 22, 0.86);
+      --surface-2: #161b20;
+      --surface-elev: #1b2229;
+      --brass: #d4a654;
+      --brass-bright: #f5d284;
+      --brass-dim: rgba(212, 166, 84, 0.26);
+      --brass-border: rgba(212, 166, 84, 0.42);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --ink: #f4f1ea;
+      --muted: #98a2ad;
+      --red: #e11d48;
+      --red-glow: #fb7185;
+      --cyan: #14b8a6;
+      --cyan-glow: #2dd4bf;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    input { user-select: text; -webkit-user-select: text; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -6%, rgba(212, 166, 84, 0.16), transparent 52%),
+        radial-gradient(ellipse at 50% 110%, rgba(20, 184, 166, 0.08), transparent 48%),
+        linear-gradient(180deg, var(--bg-warm) 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 14px 30px;
+    }
+
+    /* Luxury Casino Top Bar */
+    .topbar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 9px 14px;
+      background: rgba(16, 19, 23, 0.84);
+      border: 1px solid var(--brass-dim);
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 235, 190, 0.07);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.6px;
+      background: linear-gradient(180deg, #fff6df 0%, #e5be73 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .badge-stage {
+      background: rgba(212, 166, 84, 0.14);
+      color: var(--brass-bright);
+      border: 1px solid var(--brass-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-online {
+      background: rgba(20, 184, 166, 0.16);
+      color: var(--cyan-glow);
+      border: 1px solid rgba(45, 212, 191, 0.42);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      display: none;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brass-bright);
+      background: rgba(212, 166, 84, 0.1);
+      border: 1px solid rgba(212, 166, 84, 0.25);
+      border-radius: 999px;
+      padding: 4px 11px;
+      margin-right: 2px;
+    }
+
+    .p5-mini {
+      background: linear-gradient(180deg, #212830 0%, #151a20 100%);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .p5-mini:hover {
+      background: linear-gradient(180deg, #2a333d 0%, #1b2229 100%);
+      border-color: var(--brass-border);
+      color: var(--brass-bright);
+    }
+
+    .p5-mini.lang-btn {
+      border-color: var(--brass-dim);
+      color: var(--brass-bright);
+    }
+
+    /* Dark Luxury Velvet & Brass Tabletop Arena */
+    .arena {
+      width: 100%;
+      max-width: 980px;
+      background:
+        /* Overhead warm poker-table lamp */
+        radial-gradient(ellipse at 50% 4%, rgba(245, 210, 132, 0.14), transparent 50%),
+        /* Subtle baize felt cross-weave texture */
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 6px),
+        repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0px, rgba(0, 0, 0, 0.06) 2px, transparent 2px, transparent 6px),
+        radial-gradient(circle at 50% 48%, var(--felt) 0%, var(--felt-mid) 58%, var(--felt-deep) 100%);
+      border: 2px solid rgba(212, 166, 84, 0.36);
+      border-radius: 24px;
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.78),
+        0 0 0 6px #16110e,
+        0 0 0 7px rgba(212, 166, 84, 0.22),
+        inset 0 0 64px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(245, 210, 132, 0.25);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Inner brass hairline rail */
+    .arena::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 17px;
+      border: 1px solid rgba(212, 166, 84, 0.14);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .arena > * { position: relative; z-index: 1; }
+    .arena.shake { animation: shake 0.34s ease; }
+    .arena.flash-red::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.4), rgba(225, 29, 72, 0.08));
+      pointer-events: none;
+      z-index: 50;
+      animation: flashOut 0.44s ease forwards;
+    }
+
+    @keyframes shake {
+      0%,100%{transform:translate(0,0)}
+      20%{transform:translate(-8px,4px)}
+      45%{transform:translate(8px,-4px)}
+      70%{transform:translate(-4px,-2px)}
+    }
+    @keyframes flashOut { from{opacity:1} to{opacity:0} }
+
+    /* Opponents Grid */
+    .opponents-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    /* Luxury Fighter Cards */
+    .fighter-card {
+      background: linear-gradient(180deg, rgba(20, 25, 29, 0.9) 0%, rgba(12, 15, 18, 0.92) 100%);
+      border: 1px solid rgba(212, 166, 84, 0.2);
+      border-radius: 15px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .fighter-card.selectable { cursor: pointer; }
+    .fighter-card.selectable:hover { border-color: rgba(245, 210, 132, 0.5); }
+
+    .fighter-card.targeted {
+      border-color: rgba(244, 63, 94, 0.85);
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.4), 0 10px 26px rgba(225, 29, 72, 0.18);
+    }
+
+    .fighter-card.turn-now {
+      border-color: rgba(45, 212, 191, 0.82);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.35), 0 0 26px rgba(20, 184, 166, 0.22);
+    }
+
+    .fighter-card.dead {
+      opacity: 0.36;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+
+    .me-card {
+      border-color: rgba(212, 166, 84, 0.32);
+      background: linear-gradient(180deg, rgba(22, 28, 32, 0.93) 0%, rgba(13, 17, 20, 0.96) 100%);
+    }
+
+    .target-tag {
+      position: absolute;
+      top: -11px;
+      right: 14px;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+      border: 1px solid rgba(255, 228, 230, 0.45);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .taunt-bubble {
+      position: absolute;
+      left: 14px;
+      top: -16px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #1a1004;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 35;
+      animation: tauntPop 0.18s ease;
+    }
+    .taunt-bubble.show { display: block; }
+    @keyframes tauntPop { from{transform:scale(0.75);opacity:0} to{transform:scale(1);opacity:1} }
+
+    .fighter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fighter-id { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+    .avatar-box {
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle at 35% 25%, rgba(212, 166, 84, 0.16), rgba(0, 0, 0, 0.42));
+      border: 1px solid var(--brass-dim);
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .me-card .avatar-box {
+      background: radial-gradient(circle at 35% 25%, rgba(20, 184, 166, 0.24), rgba(0, 0, 0, 0.45));
+      border-color: rgba(45, 212, 191, 0.45);
+    }
+
+    /* Faceted Jewel HP Pips */
+    .hp-bars {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hp-pip {
+      width: 19px;
+      height: 11px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 55%, #9f1239 100%);
+      border: 1px solid rgba(255, 228, 230, 0.35);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .me-card .hp-pip {
+      background: linear-gradient(180deg, #5eead4 0%, #14b8a6 55%, #0f766e 100%);
+      border-color: rgba(204, 251, 241, 0.4);
+      box-shadow: 0 0 10px rgba(20, 184, 166, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .hp-pip.empty {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    .status-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; justify-content: flex-end; }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .status-chip.cuffed { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); }
+    .status-chip.sawed { background: rgba(244, 63, 94, 0.2); color: #fecdd3; border-color: rgba(244, 63, 94, 0.48); }
+    .status-chip.wins { background: rgba(212, 166, 84, 0.18); color: var(--brass-bright); border-color: var(--brass-border); }
+
+    /* Refined Item Tray */
+    .item-tray {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 44px;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .item-btn {
+      background: linear-gradient(180deg, rgba(34, 41, 48, 0.9) 0%, rgba(20, 24, 29, 0.95) 100%);
+      color: var(--ink);
+      border: 1px solid rgba(212, 166, 84, 0.24);
+      border-radius: 11px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, filter 0.15s;
+      text-align: left;
+    }
+
+    .item-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(56, 46, 26, 0.9) 0%, rgba(32, 26, 16, 0.95) 100%);
+      border-color: var(--brass-bright);
+      box-shadow: 0 5px 14px rgba(212, 166, 84, 0.22);
+    }
+
+    .item-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .item-btn.opp-item {
+      cursor: default;
+      background: rgba(255, 255, 255, 0.035);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+      padding: 4px 8px;
+    }
+
+    .item-icon { font-size: 18px; line-height: 1; }
+    .item-name { font-size: 12px; font-weight: 800; line-height: 1.2; color: #f8f5ee; }
+    .item-sub { font-size: 10.5px; color: var(--muted); }
+
+    /* Center Stage */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 4px 4px;
+    }
+
+    /* Obsidian & Brass Ammo Rack */
+    .ammo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(12, 16, 19, 0.9) 0%, rgba(8, 11, 13, 0.94) 100%);
+      border: 1px solid var(--brass-dim);
+      border-radius: 14px;
+      padding: 8px 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 200, 0.06);
+    }
+
+    .ammo-rack {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .odds-badge {
+      background: rgba(212, 166, 84, 0.15);
+      color: var(--brass-bright);
+      border: 1px solid var(--brass-border);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.3px;
+    }
+    .odds-badge.known-live { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; border-color: rgba(255, 228, 230, 0.45); }
+    .odds-badge.known-blank { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #04211e; border-color: rgba(204, 251, 241, 0.55); }
+
+    /* Shotgun Stage */
+    .gun-arena {
+      position: relative;
+      height: 124px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle spotlight circle under the gun */
+    .gun-arena::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(212, 166, 84, 0.14), transparent 72%);
+      pointer-events: none;
+    }
+
+    .svg-gun-wrap {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.78));
+    }
+    .svg-gun-wrap.aim-top { transform: rotate(-90deg) scale(1.05); }
+    .svg-gun-wrap.aim-bottom { transform: rotate(90deg) scale(1.05); }
+    .svg-gun-wrap.recoil-top { transform: rotate(-90deg) translateX(-18px) scale(1.09); }
+    .svg-gun-wrap.recoil-bottom { transform: rotate(90deg) translateX(-18px) scale(1.09); }
+    .svg-gun-wrap.sawed .barrel-long { opacity: 0; }
+    .svg-gun-wrap.sawed .barrel-heat { opacity: 1; }
+    .barrel-heat { opacity: 0; transition: opacity 0.22s; }
+
+    /* Flying Ejected Brass Shell */
+    .ejected-shell {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      animation: ejectFly 0.74s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+    @keyframes ejectFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      50% { transform: translate(78px, -46px) rotate(220deg) scale(1.12); opacity: 1; }
+      100% { transform: translate(135px, 34px) rotate(480deg) scale(0.8); opacity: 0; }
+    }
+
+    /* Dramatic Impact Callout */
+    .comic-fx {
+      position: absolute;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 5px 18px;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 35;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .comic-fx.live-fx {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+      border: 1.5px solid rgba(254, 205, 211, 0.6);
+    }
+    .comic-fx.blank-fx {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+    }
+    .comic-fx.show { animation: comicBurst 0.64s ease forwards; }
+    @keyframes comicBurst {
+      0% { transform: scale(0.5); opacity: 1; }
+      40% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+
+    .log-banner {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f9e3a8;
+      text-align: center;
+      min-height: 36px;
+      padding: 7px 18px;
+      border-radius: 11px;
+      background: rgba(8, 12, 14, 0.62);
+      border: 1px solid rgba(212, 166, 84, 0.22);
+      max-width: 760px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.45;
+    }
+
+    /* Tactile Velvet-Gold Action Buttons */
+    .fire-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .p5-btn {
+      flex: 1;
+      min-width: 215px;
+      max-width: 330px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: filter 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .p5-btn small { font-size: 12px; font-weight: 600; opacity: 0.9; }
+    .p5-btn:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    .p5-btn:active:not(:disabled) { transform: scale(0.985); }
+    .p5-btn:disabled { opacity: 0.34; cursor: not-allowed; box-shadow: none; }
+    .p5-red { background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%); color: #fff; border-color: rgba(253, 164, 175, 0.36); }
+    .p5-cyan { background: linear-gradient(180deg, #0d9488 0%, #115e59 100%); color: #fff; border-color: rgba(153, 246, 228, 0.35); }
+    .p5-yellow { background: linear-gradient(180deg, #e8b959 0%, #b88224 100%); color: #191003; border-color: rgba(254, 243, 199, 0.5); }
+
+    /* PvP Taunts */
+    .taunt-bar { display: none; gap: 7px; flex-wrap: wrap; justify-content: center; }
+    .taunt-bar.show { display: flex; }
+    .taunt-btn {
+      background: rgba(20, 25, 30, 0.8);
+      color: var(--ink);
+      border: 1px solid var(--brass-dim);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .taunt-btn:hover { background: rgba(212, 166, 84, 0.18); border-color: var(--brass-bright); }
+
+    /* Foil Illegal Rule Cards Strip */
+    .rules-strip {
+      width: 100%;
+      max-width: 980px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(14, 17, 21, 0.84);
+      border: 1px solid var(--brass-dim);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .rule-card-pill {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(212, 166, 84, 0.2));
+      color: #f5ecff;
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      border-radius: 10px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    /* Luxury Noir Modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 11, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(212, 166, 84, 0.12), transparent 58%),
+        linear-gradient(180deg, #171c22 0%, #101419 100%);
+      border: 1px solid var(--brass-border);
+      border-radius: 20px;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 236, 190, 0.16);
+      padding: 24px 22px;
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff9ec 0%, #edd091 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .modal p { margin: 0 0 16px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+    .modal strong { color: #f8f4ec; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+    }
+    @media (max-width: 640px) { .mode-grid { grid-template-columns: 1fr; } }
+
+    .mode-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 166, 84, 0.22);
+      border-radius: 15px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .mode-box.pvp {
+      border-color: rgba(45, 212, 191, 0.38);
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.06), rgba(255, 255, 255, 0.02));
+    }
+
+    .input-box {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--brass-dim);
+      background: #0a0d10;
+      color: #fff;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus { border-color: var(--brass-bright); }
+    .input-code {
+      width: 116px;
+      font-size: 18px;
+      letter-spacing: 3px;
+      font-family: ui-monospace, monospace;
+    }
+
+    .big-code {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 9px;
+      font-family: ui-monospace, monospace;
+      color: var(--brass-bright);
+      background: #090c0f;
+      border: 1.5px dashed var(--brass-border);
+      border-radius: 15px;
+      padding: 10px 28px;
+      display: inline-block;
+      margin: 6px 0 14px;
+      box-shadow: inset 0 0 22px rgba(212, 166, 84, 0.1);
+    }
+
+    .seat-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    @media (max-width: 520px) { .seat-list { grid-template-columns: 1fr; } }
+
+    .seat-item {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .seat-item.filled {
+      border-color: rgba(45, 212, 191, 0.48);
+      background: rgba(20, 184, 166, 0.08);
+      color: #f8fafc;
+    }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .draft-card {
+      background: linear-gradient(155deg, #241b35 0%, #151b24 100%);
+      color: var(--ink);
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      border-radius: 15px;
+      padding: 15px 13px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.16s, box-shadow 0.16s, filter 0.16s;
+    }
+    .draft-card:hover {
+      border-color: var(--brass-bright);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 30px rgba(212, 166, 84, 0.22);
+    }
+    .draft-icon { font-size: 28px; }
+    .draft-title { font-weight: 800; font-size: 15px; color: var(--brass-bright); }
+    .draft-desc { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+    /* Mobile Refinements */
+    @media (max-width: 600px) {
+      body { padding: 10px 8px 22px; }
+      .topbar { padding: 8px 10px; }
+      .arena { padding: 12px; border-radius: 18px; }
+      .p5-btn { min-width: 100%; }
+      .modal { padding: 18px 14px; }
+      .big-code { font-size: 34px; letter-spacing: 6px; padding: 8px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-title" id="brand-title">🔫 黑心輪盤：違法對決</div>
+      <span class="badge-stage" id="stage-badge">準備開桌</span>
+      <span class="badge-online" id="online-badge">🌐 連線中</span>
+    </div>
+    <div class="top-actions">
+      <span class="score-pill" id="score-top">單人最高：<span>0</span> 勝</span>
+      <button class="p5-mini" id="menu-top-btn" type="button">🏠 大廳</button>
+      <button class="p5-mini" id="mute-btn" type="button">🔊 音效</button>
+      <button class="p5-mini lang-btn" id="lang-btn" type="button">🌐 EN</button>
+    </div>
+  </div>
+
+  <main class="arena" id="arena">
+    <!-- Opponents Row (Supports 1 Boss OR 1–3 Online Opponents) -->
+    <section class="opponents-row" id="opponents-row"></section>
+
+    <!-- Center Luxury Shotgun Stage -->
+    <section class="center-stage">
+      <div class="ammo-bar">
+        <div class="ammo-rack" id="ammo-rack">等待裝彈...</div>
+        <div class="odds-badge" id="odds-badge">實彈機率 --%</div>
+      </div>
+
+      <div class="gun-arena" id="gun-arena">
+        <div class="svg-gun-wrap" id="gun-wrap">
+          <svg viewBox="0 0 296 80" width="268" height="72" aria-hidden="true">
+            <defs>
+              <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a8552a"/>
+                <stop offset="55%" stop-color="#7c3416"/>
+                <stop offset="100%" stop-color="#4e1d0b"/>
+              </linearGradient>
+              <linearGradient id="steelGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="45%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+              <linearGradient id="receiverGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="50%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="pumpGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fb7185"/>
+                <stop offset="50%" stop-color="#e11d48"/>
+                <stop offset="100%" stop-color="#881337"/>
+              </linearGradient>
+            </defs>
+            <!-- Walnut Wood Stock -->
+            <path d="M10 40 L68 31 L72 50 L14 63 Z" fill="url(#woodGrad)" stroke="#090b0d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M22 49 L59 41" stroke="rgba(251, 191, 128, 0.38)" stroke-width="2" stroke-linecap="round"/>
+            <rect x="61" y="31" width="6" height="20" rx="1" fill="#d4a654" stroke="#090b0d" stroke-width="2"/>
+            <!-- Blued-Steel Receiver & Brass Trim -->
+            <rect x="67" y="27" width="72" height="25" rx="3" fill="url(#receiverGrad)" stroke="#090b0d" stroke-width="3.5"/>
+            <rect x="84" y="32" width="28" height="8" rx="1.5" fill="#07090b" stroke="#d4a654" stroke-width="1.5"/>
+            <circle cx="76" cy="44" r="2.2" fill="#d4a654"/>
+            <circle cx="129" cy="44" r="2.2" fill="#d4a654"/>
+            <!-- Trigger Guard -->
+            <path d="M74 52 Q86 67 101 52" fill="none" stroke="#090b0d" stroke-width="3.8"/>
+            <path d="M84 52 Q87 58 90 56" fill="none" stroke="#d4a654" stroke-width="2" stroke-linecap="round"/>
+            <!-- Barrel Base -->
+            <rect x="137" y="28" width="84" height="11" rx="1" fill="url(#steelGrad)" stroke="#090b0d" stroke-width="3.2"/>
+            <rect x="137" y="39" width="74" height="9" fill="#475569" stroke="#090b0d" stroke-width="2.8"/>
+            <!-- Barrel Extension (hidden when sawed) -->
+            <g class="barrel-long">
+              <rect x="219" y="28" width="62" height="11" rx="1" fill="url(#steelGrad)" stroke="#090b0d" stroke-width="3.2"/>
+              <rect x="213" y="39" width="46" height="9" fill="#334155" stroke="#090b0d" stroke-width="2.8"/>
+              <rect x="272" y="23" width="6" height="5" rx="1" fill="#f5d284" stroke="#090b0d" stroke-width="1.5"/>
+            </g>
+            <!-- Red-hot Sawed Glow -->
+            <g class="barrel-heat">
+              <polygon points="219,24 238,20 230,34 242,44 219,49" fill="#f43f5e" stroke="#fde68a" stroke-width="2"/>
+            </g>
+            <!-- Crimson Ribbed Pump Forend -->
+            <rect x="152" y="37" width="56" height="17" rx="3" fill="url(#pumpGrad)" stroke="#090b0d" stroke-width="3.2"/>
+            <line x1="164" y1="39" x2="164" y2="52" stroke="#090b0d" stroke-width="2.4"/>
+            <line x1="178" y1="39" x2="178" y2="52" stroke="#090b0d" stroke-width="2.4"/>
+            <line x1="192" y1="39" x2="192" y2="52" stroke="#090b0d" stroke-width="2.4"/>
+          </svg>
+        </div>
+        <div class="comic-fx live-fx" id="comic-fx">BANG!!</div>
+      </div>
+
+      <div class="log-banner" id="log-line">選擇「單人打 BOSS」或「🌐 2～4 人連線大亂鬥」！</div>
+
+      <div class="fire-row">
+        <button class="p5-btn p5-red" id="fire-opp-btn" disabled type="button">
+          <span id="fire-opp-label">🔫 朝對手開槍</span>
+          <small id="fire-opp-sub">實彈造成 1 傷｜空包彈換人</small>
+        </button>
+        <button class="p5-btn p5-cyan" id="fire-self-btn" disabled type="button">
+          <span id="fire-self-label">😰 朝自己開槍</span>
+          <small id="fire-self-sub">賭空包彈 ＝ 免費再動一次！</small>
+        </button>
+      </div>
+
+      <!-- PvP Trash-Talk Bar -->
+      <div class="taunt-bar" id="taunt-bar">
+        <button class="taunt-btn" data-taunt-id="rip" type="button">🤡 笑死</button>
+        <button class="taunt-btn" data-taunt-id="spare" type="button">🙏 拜託別射我</button>
+        <button class="taunt-btn" data-taunt-id="peeked" type="button">😈 我剛偷看過</button>
+        <button class="taunt-btn" data-taunt-id="aim" type="button">💪 建議手臂加強</button>
+      </div>
+    </section>
+
+    <!-- Self Card (Always YOU at Bottom) -->
+    <section class="fighter-card me-card" id="me-card">
+      <div class="taunt-bubble" id="me-taunt">😈</div>
+      <div class="fighter-head">
+        <div class="fighter-id">
+          <div class="avatar-box" id="me-avatar">😈</div>
+          <div>
+            <div style="font-weight:900;font-size:17px;" id="me-name">你（不要臉賭徒）</div>
+            <div style="font-size:12px;color:#98a2ad;" id="turn-hint">準備開戰</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;">
+          <div class="hp-bars" id="me-hp"></div>
+          <div class="status-chips" id="me-status"></div>
+        </div>
+      </div>
+      <div class="item-tray" id="me-items"></div>
+    </section>
+
+    <!-- Overlay (Lobby / Room / Reload / Rule Draft / End) -->
+    <div class="overlay open" id="overlay">
+      <div class="modal" id="modal"></div>
+    </div>
+  </main>
+
+  <div class="rules-strip" id="rules-strip">
+    <span style="font-size:12px;font-weight:900;color:#f5d284;">🃏 你的違法規則：</span>
+    <span style="font-size:12px;color:#888;">尚無規則卡</span>
+  </div>
+
+  <script src="sfx.js"></script>
+  <script>
+    // =========================================================================
+    // I18N DICTIONARY (繁體中文 / English)
+    // =========================================================================
+    const I18N = {
+      zh: {
+        pageTitle: '🔫 黑心輪盤：違法對決｜1～4人連線',
+        brandTitle: '🔫 黑心輪盤：違法對決',
+        stageReady: '準備開桌',
+        lobbyBtn: '🏠 大廳',
+        sfxOn: '🔊 音效',
+        sfxOff: '🔇 靜音',
+        langToggle: '🌐 EN',
+        soloBest: (n) => `單人最高：<strong>${n}</strong> 勝`,
+        pvpWins: (n) => `你的勝場：<strong style="color:#2dd4bf;">${n}</strong>`,
+        stagePvp: (cnt, round) => `🌐 ${cnt}人亂鬥｜第 ${round} 局`,
+        stageSolo: (st, name) => `第 ${st} 關 / ${name}`,
+        onlineRoomBadge: (code, cnt) => `🌐 房號 ${code} (${cnt}人)`,
+        targetTag: '🎯 鎖定目標',
+        cuffedChip: '⛓️ 被銬住',
+        meCuffedChip: '⛓️ 你被銬住！',
+        chargeChip: (n) => `💥 蓄力+${n}`,
+        meChargeChip: (n) => `💥 蓄力 +${n} 傷`,
+        cardsChip: (n) => `🃏 ${n}卡`,
+        winsChip: (n) => `🏆 ${n}勝`,
+        sawedChip: (m) => `🪚 槍管鋸短 (×${m})`,
+        noItems: '無道具',
+        pocketEmpty: '口袋空空（下次裝彈自動補貨）',
+        eliminated: '已淘汰出局',
+        humanOpp: '真人對手',
+        youTag: '(你)',
+        defaultPlayer: '不要臉賭徒',
+        defaultHost: '房主老千',
+        defaultGuest: '神秘挑戰者',
+        guestSeatName: (n) => `老千${n}號`,
+        reloading: '🔄 裝彈中...',
+        preparing: '準備中',
+        remaining: '剩餘',
+        tailLive: '🔮尾=實',
+        tailBlank: '🔮尾=空',
+        knownLive: '🔍 下一發【🔴 實彈】！',
+        knownBlank: '🔍 下一發【⚪ 空包彈】！',
+        liveOdds: (pct) => `實彈機率 ${pct}%`,
+        hintDead: '你已陣亡，觀戰中...',
+        hintBusy: '開火中...',
+        hintMyTurnMulti: '輪到你！點上方對手切換瞄準，再用道具或開槍！',
+        hintMyTurnSolo: '輪到你！先用道具設局，再決定轟誰！',
+        hintWait: (name) => `等待 ${name} 行動...`,
+        fireOppLabel: (name) => `🔫 轟【${name}】`,
+        fireOppDefault: '🔫 朝對手開槍',
+        fireOppSub: (dmg) => `實彈造成 ${dmg} 傷｜空包換下家`,
+        fireSelfLabel: '😰 朝自己開槍',
+        fireSelfSubVamp: '賭空包彈 ＝ 免費連動 ＋ 回 1 血！',
+        fireSelfSub: '賭空包彈 ＝ 免費再動一次！',
+        rulesLabel: '🃏 你的違法規則：',
+        noRules: '尚無規則卡',
+        taunts: {
+          rip: { btn: '🤡 笑死', bubble: '🤡 笑死你死定了' },
+          spare: { btn: '🙏 拜託別射我', bubble: '🙏 拜託別射我' },
+          peeked: { btn: '😈 我剛偷看過', bubble: '😈 我剛偷看過了喔' },
+          aim: { btn: '💪 建議手臂加強', bubble: '💪 建議開槍手臂加強' }
+        },
+        fxBounce: (d) => `反彈!! -${d}`,
+        fxBang: (d) => `BANG!! -${d}`,
+        fxClick: '喀嚓...',
+        reloadTitle: '🔄 新一輪裝彈！',
+        reloadBody: (l, b) => `這輪霰彈槍共有 <strong>🔴 ${l} 顆實彈</strong>、<strong>⚪ ${b} 顆空包彈</strong><br/>（即將隨機打亂順序裝入！）`,
+        reloadSub: '全員補發缺德道具！',
+        lobbyTitle: '🔫 黑心輪盤：違法對決',
+        lobbySub: '🔴 實彈爆血｜⚪ 空包沒事｜😰 <strong>對自己開到空包彈 ＝ 免費再動一次！</strong>',
+        nickPlaceholder: '輸入你的暱稱（選填）',
+        soloBoxTitle: '1 人闖關打 BOSS',
+        soloBoxDesc: '單挑 5 位荒謬老千＋無盡強化，過關自選違法規則卡！',
+        soloGoBtn: '😈 單人開打',
+        pvpBoxTitle: '2～4 人連線大亂鬥',
+        pvpBoxDesc: '免伺服器！開房拿 4 碼房號，最多 4 人圍桌互相鎖定開轟＋偷道具＋吃雞！',
+        hostGoBtn: '🏠 建立房間 (2~4人)',
+        codePlaceholder: '4碼房號',
+        joinGoBtn: '加入 ➜',
+        roomOpenTitle: '🌐 連線房間已開！（支援 2～4 人）',
+        roomOpenSub: '把 <strong>4 碼房號</strong> 或邀請連結丟給朋友（請用 Chrome / Safari 開啟，別用 LINE 內建瀏覽器）',
+        hostBadge: '(房主)',
+        emptySeat: (n) => `💺 空位 ${n}（等待朋友加入...）`,
+        emptySeatShort: (n) => `💺 空位 ${n}`,
+        startMatchBtn: (cnt) => `🔥 開始大亂鬥 (${cnt}/4 人)`,
+        startMatchReady: '隨時可開打！',
+        startMatchNeed: '至少需要 2 人',
+        copyInvite: '📋 複製邀請連結',
+        copyCode: '📋 複製房號',
+        copied: '✅ 已複製！',
+        closeRoom: '⬅ 關閉房間',
+        creatingRoom: '🌐 正在建立房間...',
+        connectingWait: '連線中，請稍候...',
+        createFailed: '❌ 建立房間失敗',
+        backLobby: '🏠 回大廳',
+        peerMissing: '無法載入 PeerJS，請確認網路連線！',
+        badCode: '請輸入 4 位數字房號！',
+        joiningRoom: (code) => `🔌 正在連入房間 ${code}...`,
+        joinStep1: '步驟 1/3：連線至 PeerJS 信令總機...',
+        joinStep2: (code) => `步驟 2/3：已連上總機，正在尋找房主 ${code} 並穿透防火牆 (STUN/TURN)...`,
+        joinStep3: '步驟 3/3：通道已建立！正在進入房間...',
+        joinFailedTitle: (code) => `❌ 無法連入房間 ${code}`,
+        joinFailedBody: (ice) => `診斷狀態：<code>ICE=${ice}</code><br/>常見原因：① 雙方網頁版本不同（請雙邊都強制重整 F5）<br/>② 房主還沒開房或房號打錯<br/>③ 其中一方在 LINE 內建瀏覽器或超嚴格公司防火牆（請換 Chrome / Safari 再試）`,
+        rejectedTitle: '🚫 無法加入',
+        roomFullMsg: '房間已滿或已開打！',
+        joinedTitle: (code) => `✅ 已加入房間 ${code}！`,
+        waitHostStart: '等待房主按下「開始大亂鬥」...',
+        hostLeftTitle: '🔌 房主已離開房間！',
+        hostLeftSub: '對戰已結束，點擊下方返回大廳。',
+        dcTitle: '🔌 與房主斷線！',
+        dcSub: '房主已關閉房間或網路中斷。',
+        dcErrTitle: '🔌 連線異常中斷！',
+        dcErrSub: '請返回大廳重新連線。',
+        connFailed: '❌ 連線失敗',
+        soloWinHead: (name) => `🏆 擊敗了 ${name}！`,
+        soloWinDesc: '抽一張永久「違法規則卡」，把下一關徹底玩壞：',
+        allRulesTitle: '規則全制霸',
+        allRulesDesc: '血量上限 +1，繼續無盡對決！',
+        soloLoseTitle: '💀 你在賭桌上倒下了！',
+        soloLoseBody: (st, name, wins) => `敗給：<strong>第 ${st} 關・${name}</strong><br/>累積擊敗：<strong>${wins} 位對手</strong>`,
+        retrySolo: '🔄 再打一把！',
+        retrySoloSub: '從第 1 關重來',
+        backLobbySub: '換玩 2～4 人連線',
+        pvpRoundTitle: (name, round) => `🏆 【${name}】拿下第 ${round} 局！`,
+        pvpWinsUnit: '勝',
+        pvpCrown: '👑 本局吃雞',
+        pvpComebackPrefix: '🔥 敗方復仇補強：',
+        pvpGotCard: (name, card) => `【${name}】獲得復仇神卡 ${card}`,
+        pvpNextBtn: (r) => `🔥 開啟第 ${r} 局！`,
+        pvpNextSub: '帶著違法規則卡繼續互陰',
+        pvpExitBtn: '🏠 結束回大廳',
+        pvpWaitNext: (r) => `等待房主開啟第 ${r} 局...`,
+        logs: {
+          lobbyWelcome: () => '選擇「單人打 BOSS」或「🌐 2～4 人連線大亂鬥」！',
+          prepReload: () => '準備裝彈...',
+          allSeated: () => '全員就座！準備裝彈！',
+          reloaded: (v) => `裝彈完成！🔴 ${v.live} 實彈 / ⚪ ${v.blank} 空包 — 輪到【${v.turnName}】！`,
+          peek: (v) => `🔍【${v.actor}】偷看了一眼彈匣，露出邪惡的微笑...`,
+          invert: (v) => `🔄【${v.actor}】暗中把下一發子彈調包了！（實彈 ⇄ 空包）`,
+          saw: (v) => `🪚【${v.actor}】把槍管鋸短了！這發實彈傷害變 ${v.mult} 倍！`,
+          cuff: (v) => `⛓️【${v.actor}】把【${v.target}】銬在桌腳！跳過他下一回合！`,
+          eject: (v) => `🍺【${v.actor}】硬退掉一發【${v.isLive ? '🔴 實彈' : '⚪ 空包彈'}】！`,
+          heal: (v) => `🖍️【${v.actor}】拿立可白在血條上硬畫回 1 格血！`,
+          steal: (v) => `🧲【${v.actor}】順手牽羊偷走了【${v.target}】的 ${v.itemText}！`,
+          skipCuffed: (v) => `⛓️【${v.actor}】被手銬鎖死跳過回合！`,
+          hitLive: (v) => (v.bounced
+            ? `🤡【假死反彈！】子彈卡殼反彈，直接轟掉【${v.target}】${v.dmg} 血！`
+            : `💥 砰！！實彈炸裂！【${v.target}】噴掉 ${v.dmg} 血！`)
+            + (v.thorns ? ` 🪞(痛覺反傷【${v.shooter}】-1血!)` : ''),
+          blankSelfVamp: (v) => `🧛 空包彈！【${v.shooter}】賭贏連動還吸血 +1 血！`,
+          blankSelf: (v) => `💨 喀嚓空包彈！【${v.shooter}】賭贏了，免費繼續行動！`,
+          blankOpp: () => '💨 喀嚓空包彈！白開一槍，換下一位！',
+          guestLeft: (v) => `🔌【${v.actor}】離開房間，自動淘汰！`
+        }
+      },
+      en: {
+        pageTitle: '🔫 Crooked Roulette: Illegal Showdown (1–4P)',
+        brandTitle: '🔫 Crooked Roulette',
+        stageReady: 'Table Ready',
+        lobbyBtn: '🏠 Lobby',
+        sfxOn: '🔊 SFX',
+        sfxOff: '🔇 Muted',
+        langToggle: '🌐 繁中',
+        soloBest: (n) => `Solo Best: <strong>${n}</strong> Wins`,
+        pvpWins: (n) => `Your Wins: <strong style="color:#2dd4bf;">${n}</strong>`,
+        stagePvp: (cnt, round) => `🌐 ${cnt}P Brawl · Round ${round}`,
+        stageSolo: (st, name) => `Stage ${st} / ${name}`,
+        onlineRoomBadge: (code, cnt) => `🌐 Room ${code} (${cnt}P)`,
+        targetTag: '🎯 TARGET',
+        cuffedChip: '⛓️ Cuffed',
+        meCuffedChip: '⛓️ You are Cuffed!',
+        chargeChip: (n) => `💥 Charge +${n}`,
+        meChargeChip: (n) => `💥 Charge +${n} DMG`,
+        cardsChip: (n) => `🃏 ${n} Cards`,
+        winsChip: (n) => `🏆 ${n}W`,
+        sawedChip: (m) => `🪚 Sawed-Off (×${m})`,
+        noItems: 'No items',
+        pocketEmpty: 'Pockets empty (restocks on next reload)',
+        eliminated: 'Eliminated',
+        humanOpp: 'Rival Player',
+        youTag: '(You)',
+        defaultPlayer: 'Shameless Gambler',
+        defaultHost: 'Host Shark',
+        defaultGuest: 'Mystery Challenger',
+        guestSeatName: (n) => `Shark #${n}`,
+        reloading: '🔄 Reloading...',
+        preparing: 'Loading...',
+        remaining: 'Left',
+        tailLive: '🔮Last=Live',
+        tailBlank: '🔮Last=Blank',
+        knownLive: '🔍 Next Shell: 【🔴 LIVE】!',
+        knownBlank: '🔍 Next Shell: 【⚪ BLANK】!',
+        liveOdds: (pct) => `Live Odds ${pct}%`,
+        hintDead: 'Eliminated — spectating...',
+        hintBusy: 'Firing...',
+        hintMyTurnMulti: 'Your turn! Click a rival to aim, play items, or pull the trigger!',
+        hintMyTurnSolo: 'Your turn! Rig the odds with items, then pull the trigger!',
+        hintWait: (name) => `Waiting for ${name}...`,
+        fireOppLabel: (name) => `🔫 Shoot [${name}]`,
+        fireOppDefault: '🔫 Shoot Opponent',
+        fireOppSub: (dmg) => `Live deals ${dmg} DMG · Blank passes turn`,
+        fireSelfLabel: '😰 Shoot Yourself',
+        fireSelfSubVamp: 'Gamble Blank = Extra Turn + Heal 1 HP!',
+        fireSelfSub: 'Gamble Blank = Free Extra Turn!',
+        rulesLabel: '🃏 Your Illegal Rules:',
+        noRules: 'No rule cards yet',
+        taunts: {
+          rip: { btn: '🤡 RIP', bubble: '🤡 Lmao you are cooked' },
+          spare: { btn: '🙏 Spare me', bubble: '🙏 Please don\'t shoot me' },
+          peeked: { btn: '😈 I peeked', bubble: '😈 Just peeked the chamber~' },
+          aim: { btn: '💪 Skill issue', bubble: '💪 Nice aim, try harder' }
+        },
+        fxBounce: (d) => `RICOCHET!! -${d}`,
+        fxBang: (d) => `BANG!! -${d}`,
+        fxClick: 'Click...',
+        reloadTitle: '🔄 Reloading Chamber!',
+        reloadBody: (l, b) => `This magazine holds <strong>🔴 ${l} Live</strong> & <strong>⚪ ${b} Blank</strong> shells<br/>(Shuffling in random order!)`,
+        reloadSub: 'Dirty items restocked for everyone!',
+        lobbyTitle: '🔫 Crooked Roulette: Illegal Showdown',
+        lobbySub: '🔴 Live hurts · ⚪ Blank spares · 😰 <strong>Shoot yourself with a Blank = Free Extra Turn!</strong>',
+        nickPlaceholder: 'Enter nickname (optional)',
+        soloBoxTitle: '1P Boss Gauntlet',
+        soloBoxDesc: 'Face 5 absurd cheaters + endless scaling, drafting permanent Illegal Rules after each win!',
+        soloGoBtn: '😈 Play Solo',
+        pvpBoxTitle: '2–4P Online Brawl',
+        pvpBoxDesc: 'Serverless P2P! Grab a 4-digit room code for up to 4 players to aim, steal items & brawl!',
+        hostGoBtn: '🏠 Create Room (2–4P)',
+        codePlaceholder: '4-digit',
+        joinGoBtn: 'Join ➜',
+        roomOpenTitle: '🌐 Room Open! (2–4 Players)',
+        roomOpenSub: 'Send the <strong>4-digit code</strong> or invite link to friends (use Chrome / Safari, avoid in-app browsers)',
+        hostBadge: '(Host)',
+        emptySeat: (n) => `💺 Seat ${n} (Waiting for player...)`,
+        emptySeatShort: (n) => `💺 Seat ${n}`,
+        startMatchBtn: (cnt) => `🔥 Start Brawl (${cnt}/4)`,
+        startMatchReady: 'Ready to launch!',
+        startMatchNeed: 'Need at least 2 players',
+        copyInvite: '📋 Copy Invite Link',
+        copyCode: '📋 Copy Room Code',
+        copied: '✅ Copied!',
+        closeRoom: '⬅ Close Room',
+        creatingRoom: '🌐 Creating room...',
+        connectingWait: 'Connecting, please wait...',
+        createFailed: '❌ Failed to Create Room',
+        backLobby: '🏠 Back to Lobby',
+        peerMissing: 'Could not load PeerJS. Check your network connection!',
+        badCode: 'Please enter a 4-digit room code!',
+        joiningRoom: (code) => `🔌 Joining Room ${code}...`,
+        joinStep1: 'Step 1/3: Connecting to PeerJS signaling server...',
+        joinStep2: (code) => `Step 2/3: Connected — locating Host ${code} via STUN/TURN...`,
+        joinStep3: 'Step 3/3: Channel open! Entering room...',
+        joinFailedTitle: (code) => `❌ Could Not Join Room ${code}`,
+        joinFailedBody: (ice) => `Diagnostics: <code>ICE=${ice}</code><br/>Common causes: (1) Version mismatch — refresh both tabs (F5)<br/>(2) Host closed room or wrong code<br/>(3) Strict corporate firewall or in-app browser (try Chrome / Safari)`,
+        rejectedTitle: '🚫 Cannot Join',
+        roomFullMsg: 'Room is full or match already started!',
+        joinedTitle: (code) => `✅ Joined Room ${code}!`,
+        waitHostStart: 'Waiting for Host to start the match...',
+        hostLeftTitle: '🔌 Host Left the Room',
+        hostLeftSub: 'The match has ended. Return to the lobby below.',
+        dcTitle: '🔌 Disconnected from Host',
+        dcSub: 'The host closed the room or connection dropped.',
+        dcErrTitle: '🔌 Connection Interrupted',
+        dcErrSub: 'Please return to the lobby and reconnect.',
+        connFailed: '❌ Connection Failed',
+        soloWinHead: (name) => `🏆 Defeated ${name}!`,
+        soloWinDesc: 'Draft one permanent Illegal Rule Card to break the next stage:',
+        allRulesTitle: 'Total Rule Mastery',
+        allRulesDesc: 'Max HP +1 — keep pushing the endless gauntlet!',
+        soloLoseTitle: '💀 Down at the Table!',
+        soloLoseBody: (st, name, wins) => `Defeated by: <strong>Stage ${st} · ${name}</strong><br/>Total Wins: <strong>${wins} opponents</strong>`,
+        retrySolo: '🔄 Play Again!',
+        retrySoloSub: 'Restart from Stage 1',
+        backLobbySub: 'Or try 2–4P Online',
+        pvpRoundTitle: (name, round) => `🏆 [${name}] Wins Round ${round}!`,
+        pvpWinsUnit: 'W',
+        pvpCrown: '👑 Winner',
+        pvpComebackPrefix: '🔥 Comeback Rule Cards: ',
+        pvpGotCard: (name, card) => `[${name}] gained ${card}`,
+        pvpNextBtn: (r) => `🔥 Start Round ${r}!`,
+        pvpNextSub: 'Keep escalating with Illegal Rules',
+        pvpExitBtn: '🏠 End & Return to Lobby',
+        pvpWaitNext: (r) => `Waiting for Host to start Round ${r}...`,
+        logs: {
+          lobbyWelcome: () => 'Choose "1P Boss Gauntlet" or "🌐 2–4P Online Brawl"!',
+          prepReload: () => 'Preparing to load chamber...',
+          allSeated: () => 'Everyone seated! Loading shells...',
+          reloaded: (v) => `Chamber loaded! 🔴 ${v.live} Live / ⚪ ${v.blank} Blank — [${v.turnName}]'s turn!`,
+          peek: (v) => `🔍 [${v.actor}] peeked into the chamber with a wicked grin...`,
+          invert: (v) => `🔄 [${v.actor}] secretly swapped the next shell! (Live ⇄ Blank)`,
+          saw: (v) => `🪚 [${v.actor}] sawed the barrel short! Next live shot deals ×${v.mult} DMG!`,
+          cuff: (v) => `⛓️ [${v.actor}] cuffed [${v.target}] to the table! Next turn skipped!`,
+          eject: (v) => `🍺 [${v.actor}] racked out a 【${v.isLive ? '🔴 Live' : '⚪ Blank'}】 shell!`,
+          heal: (v) => `🖍️ [${v.actor}] drew +1 HP back onto their bar with White-Out!`,
+          steal: (v) => `🧲 [${v.actor}] pickpocketed ${v.itemText} from [${v.target}]!`,
+          skipCuffed: (v) => `⛓️ [${v.actor}] is cuffed and skips their turn!`,
+          hitLive: (v) => (v.bounced
+            ? `🤡 [RICOCHET BLUFF!] Misfire bounced straight into [${v.target}] for ${v.dmg} DMG!`
+            : `💥 BANG!! Live shell blasts [${v.target}] for ${v.dmg} DMG!`)
+            + (v.thorns ? ` 🪞(Pain Pact reflects -1 HP to [${v.shooter}]!)` : ''),
+          blankSelfVamp: (v) => `🧛 Blank! [${v.shooter}] keeps the turn & drains +1 HP!`,
+          blankSelf: (v) => `💨 Click — Blank! [${v.shooter}] keeps their turn!`,
+          blankOpp: () => '💨 Click — Blank! Wasted shot, passing turn!',
+          guestLeft: (v) => `🔌 [${v.actor}] left the room and was eliminated!`
+        }
+      }
+    };
+
+    let LANG = 'zh';
+    try {
+      const savedLang = localStorage.getItem('crooked_roulette_lang');
+      if (savedLang === 'en' || savedLang === 'zh') LANG = savedLang;
+    } catch (_) {}
+
+    function L() { return I18N[LANG]; }
+
+    const PEER_PREFIX = 'crooked-roulette-v2-';
+    const PEER_CONFIG = {
+      debug: 1,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' },
+          {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          }
+        ]
+      }
+    };
+    const PLAYER_AVATARS = ['😈', '🤡', '🦊', '🐸'];
+
+    const BOSSES = [
+      {
+        avatar: '🐦', hp: 3, extraItems: 0,
+        name: { zh: '墨鏡鴿子', en: 'Shades Pigeon' },
+        trait: { zh: '菜鳥老千，偶爾看錯空包彈', en: 'Rookie cheater — occasionally misreads blanks' }
+      },
+      {
+        avatar: '👔', hp: 4, extraItems: 1,
+        name: { zh: '慣老闆', en: 'Toxic Boss' },
+        trait: { zh: '最愛發手銬讓你加班不能動', en: 'Loves cuffing you for mandatory overtime' }
+      },
+      {
+        avatar: '👵', hp: 5, extraItems: 1,
+        name: { zh: '掃把房東阿嬤', en: 'Broom Landlady' },
+        trait: { zh: '心狠手辣，看到實彈就鋸槍管', en: 'Ruthless — saws the barrel on sight of a live shell' }
+      },
+      {
+        avatar: '💀', hp: 6, extraItems: 1,
+        name: { zh: '喝醉的死神', en: 'Drunk Reaper' },
+        trait: { zh: '彈匣實彈特別多，專賭大傷害', en: 'Loads extra live shells & gambles for big bursts' }
+      },
+      {
+        avatar: '🤖', hp: 7, extraItems: 2,
+        name: { zh: '演算法之神', en: 'God of Algorithms' },
+        trait: { zh: '終極老千，精算每一發機率', en: 'Ultimate shark — calculates every shell\'s odds' }
+      }
+    ];
+
+    const ITEMS = {
+      peek:   { id: 'peek',   icon: '🔍', name: { zh: '偷看彈匣', en: 'Chamber Peek' }, sub: { zh: '透視下一發', en: 'See next shell' } },
+      invert: { id: 'invert', icon: '🔄', name: { zh: '暗中調包', en: 'Shell Swap' },   sub: { zh: '實彈⇄空包', en: 'Live ⇄ Blank' } },
+      saw:    { id: 'saw',    icon: '🪚', name: { zh: '鋸短槍管', en: 'Handsaw' },      sub: { zh: '本發傷害×2', en: 'Live DMG ×2' } },
+      cuff:   { id: 'cuff',   icon: '⛓️', name: { zh: '違法手銬', en: 'Handcuffs' },    sub: { zh: '鎖定目標跳回合', en: 'Skip target turn' } },
+      eject:  { id: 'eject',  icon: '🍺', name: { zh: '逼退一發', en: 'Rack & Eject' }, sub: { zh: '退出並公開下發', en: 'Eject & reveal' } },
+      heal:   { id: 'heal',   icon: '🖍️', name: { zh: '立可白補血', en: 'White-Out' },   sub: { zh: '自己 +1 血', en: 'Heal +1 HP' } },
+      steal:  { id: 'steal',  icon: '🧲', name: { zh: '順手牽羊', en: 'Pickpocket' },   sub: { zh: '偷鎖定目標道具', en: 'Steal 1 item' } }
+    };
+    const ITEM_KEYS = Object.keys(ITEMS);
+
+    const RULE_CARDS = [
+      { id: 'blank_charge', icon: '💥', name: { zh: '空包彈蓄力', en: 'Blank Charge' },   desc: { zh: '每次開出空包彈，你的下一發實彈傷害 +1（可無限疊加！）', en: 'Each blank fired adds +1 DMG to your next live shell (stacks infinitely!).' } },
+      { id: 'fake_death',   icon: '🤡', name: { zh: '假死反彈術', en: 'Ricochet Bluff' }, desc: { zh: '對自己開到實彈時，50% 機率彈頭反彈轟向鎖定對手！', en: 'Shooting yourself with a live shell has a 50% chance to ricochet into your target!' } },
+      { id: 'vamp_blank',   icon: '🧛', name: { zh: '吸血賭徒',   en: 'Vampire Gambler' }, desc: { zh: '對自己開出空包彈時，額外回復 +1 血！', en: 'Shooting yourself with a blank also heals +1 HP!' } },
+      { id: 'klepto',       icon: '🧲', name: { zh: '慣竊手癖',   en: 'Sticky Fingers' }, desc: { zh: '每次裝彈，額外多拿 +1 個缺德道具！', en: 'Gain +1 extra dirty item every reload!' } },
+      { id: 'triple_saw',   icon: '🪚', name: { zh: '超級違法改槍', en: 'Illegal Saw-Off' }, desc: { zh: '使用「鋸短槍管」時傷害變成 3 倍！', en: 'Handsaw multiplies live shell damage by 3× instead of 2×!' } },
+      { id: 'thorns',       icon: '🪞', name: { zh: '痛覺共享契約', en: 'Pain Pact' },      desc: { zh: '你每次扣血，立刻對開槍者反彈 1 點傷害！', en: 'Whenever you take damage, reflect 1 DMG back at the shooter!' } },
+      { id: 'blood_loot',   icon: '💊', name: { zh: '賣血換神裝', en: 'Blood Dividend' }, desc: { zh: '你每次受傷，立刻塞 2 個隨機道具進口袋！', en: 'Whenever you take damage, gain 2 random items!' } },
+      { id: 'xray_tail',    icon: '🔮', name: { zh: '透視最後一發', en: 'Tail X-Ray' },     desc: { zh: '永遠看穿彈匣「最後一發」是實彈還是空包彈！', en: 'Always see whether the final shell in the chamber is Live or Blank!' } },
+      { id: 'first_strike', icon: '⚡', name: { zh: '規則我寫的', en: 'House Rules' },    desc: { zh: '每場對決開局，所有對手直接先挨 1 傷！', en: 'All opponents start every match taking 1 DMG immediately!' } },
+      { id: 'berserk',      icon: '🩸', name: { zh: '殘血瘋狗',   en: 'Cornered Mad Dog' }, desc: { zh: '血量 ≤ 2 時，你打出的所有實彈傷害 +1！', en: 'While at 2 HP or less, all your live shots deal +1 bonus DMG!' } }
+    ];
+
+    function getItemName(id) { return ITEMS[id] ? ITEMS[id].name[LANG] : id; }
+    function getItemSub(id) { return ITEMS[id] ? ITEMS[id].sub[LANG] : ''; }
+    function getRuleObj(id) { return RULE_CARDS.find((r) => r.id === id); }
+    function getBossDisplayName(idx, extraLv) {
+      const def = BOSSES[Math.min(BOSSES.length - 1, idx)];
+      return extraLv > 0 ? `${def.name[LANG]} Lv.${extraLv}` : def.name[LANG];
+    }
+    function getBossTrait(idx) {
+      return BOSSES[Math.min(BOSSES.length - 1, idx)].trait[LANG];
+    }
+    function formatPlayerName(p) {
+      if (p.isBoss && typeof p.bossIdx === 'number') return getBossDisplayName(p.bossIdx, p.bossExtraLv || 0);
+      if (p.isDefaultPlayer) return L().defaultPlayer;
+      return p.name;
+    }
+    function formatPlayerTrait(p) {
+      if (p.isBoss && typeof p.bossIdx === 'number') return getBossTrait(p.bossIdx);
+      if (p.traitKey === 'humanOpp') return L().humanOpp;
+      return p.trait || '';
+    }
+    function formatLogSpec(spec, fallback) {
+      if (!spec || !spec.key) return fallback || '';
+      const fn = L().logs[spec.key];
+      if (!fn) return fallback || '';
+      const v = { ...(spec.vars || {}) };
+      if (v.itemId && ITEMS[v.itemId]) v.itemText = `${ITEMS[v.itemId].icon}${getItemName(v.itemId)}`;
+      if (v.actorBossIdx !== undefined) v.actor = getBossDisplayName(v.actorBossIdx, v.actorBossLv || 0);
+      if (v.actorDefault) v.actor = L().defaultPlayer;
+      if (v.targetBossIdx !== undefined) v.target = getBossDisplayName(v.targetBossIdx, v.targetBossLv || 0);
+      if (v.targetDefault) v.target = L().defaultPlayer;
+      if (v.shooterBossIdx !== undefined) v.shooter = getBossDisplayName(v.shooterBossIdx, v.shooterBossLv || 0);
+      if (v.shooterDefault) v.shooter = L().defaultPlayer;
+      if (v.turnBossIdx !== undefined) v.turnName = getBossDisplayName(v.turnBossIdx, v.turnBossLv || 0);
+      if (v.turnDefault) v.turnName = L().defaultPlayer;
+      return fn(v);
+    }
+
+    const els = {
+      brandTitle: document.getElementById('brand-title'),
+      arena: document.getElementById('arena'),
+      stageBadge: document.getElementById('stage-badge'),
+      onlineBadge: document.getElementById('online-badge'),
+      scoreTop: document.getElementById('score-top'),
+      langBtn: document.getElementById('lang-btn'),
+      opponentsRow: document.getElementById('opponents-row'),
+      ammoRack: document.getElementById('ammo-rack'),
+      oddsBadge: document.getElementById('odds-badge'),
+      gunArena: document.getElementById('gun-arena'),
+      gunWrap: document.getElementById('gun-wrap'),
+      comicFx: document.getElementById('comic-fx'),
+      logLine: document.getElementById('log-line'),
+      fireOppBtn: document.getElementById('fire-opp-btn'),
+      fireOppLabel: document.getElementById('fire-opp-label'),
+      fireOppSub: document.getElementById('fire-opp-sub'),
+      fireSelfBtn: document.getElementById('fire-self-btn'),
+      fireSelfLabel: document.getElementById('fire-self-label'),
+      fireSelfSub: document.getElementById('fire-self-sub'),
+      tauntBar: document.getElementById('taunt-bar'),
+      meCard: document.getElementById('me-card'),
+      meTaunt: document.getElementById('me-taunt'),
+      meAvatar: document.getElementById('me-avatar'),
+      meName: document.getElementById('me-name'),
+      meHp: document.getElementById('me-hp'),
+      meStatus: document.getElementById('me-status'),
+      meItems: document.getElementById('me-items'),
+      turnHint: document.getElementById('turn-hint'),
+      rulesStrip: document.getElementById('rules-strip'),
+      overlay: document.getElementById('overlay'),
+      modal: document.getElementById('modal'),
+      muteBtn: document.getElementById('mute-btn'),
+      menuTopBtn: document.getElementById('menu-top-btn')
+    };
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // High-craft metallic brass shell SVG
+    function shellSVG(isLive, size = 26) {
+      const w = Math.round(size * 0.64);
+      const top = isLive ? '#fb7185' : '#cbd5e1';
+      const mid = isLive ? '#e11d48' : '#64748b';
+      const brass = isLive ? '#f5d284' : '#e2e8f0';
+      const brassDark = isLive ? '#b88224' : '#94a3b8';
+      return `<svg viewBox="0 0 18 28" width="${w}" height="${size}" aria-hidden="true">
+        <rect x="2.5" y="2" width="13" height="18.5" rx="2.2" fill="${mid}" stroke="#090b0d" stroke-width="1.8"/>
+        <rect x="4.5" y="3.2" width="3.2" height="15.5" rx="1" fill="${top}" opacity="0.72"/>
+        <rect x="1.5" y="19.5" width="15" height="6.5" rx="1.2" fill="${brass}" stroke="#090b0d" stroke-width="1.8"/>
+        <rect x="10.5" y="20.6" width="4.5" height="4.2" fill="${brassDark}" opacity="0.65"/>
+      </svg>`;
+    }
+
+    function renderHpPips(hp, maxHp) {
+      let html = '';
+      for (let i = 0; i < maxHp; i++) {
+        html += `<span class="hp-pip ${i < hp ? '' : 'empty'}"></span>`;
+      }
+      return html;
+    }
+
+    // Mode: 'solo' | 'host' | 'guest'
+    let MODE = 'solo';
+    let peer = null;
+    let hostConns = {};
+    let guestConn = null;
+    let myId = 'p0';
+    let myNickname = '';
+    let myRoomCode = '';
+    let lobbyRoster = [];
+    let selectedTargetId = null;
+    let runToken = 0;
+    let activeModalRenderer = null;
+
+    let G = null;
+    let latestView = null;
+
+    function applyStaticChrome() {
+      document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
+      document.title = L().pageTitle;
+      els.brandTitle.textContent = L().brandTitle;
+      els.menuTopBtn.textContent = L().lobbyBtn;
+      els.muteBtn.textContent = SFX.isMuted() ? L().sfxOff : L().sfxOn;
+      els.langBtn.textContent = L().langToggle;
+      els.fireSelfLabel.textContent = L().fireSelfLabel;
+      document.querySelectorAll('.taunt-btn').forEach((btn) => {
+        const id = btn.dataset.tauntId;
+        if (L().taunts[id]) btn.textContent = L().taunts[id].btn;
+      });
+      if (!latestView) {
+        els.stageBadge.textContent = L().stageReady;
+        els.scoreTop.innerHTML = L().soloBest(loadBest());
+        els.ammoRack.textContent = L().reloading;
+        els.oddsBadge.textContent = L().liveOdds('--');
+        els.logLine.textContent = L().logs.lobbyWelcome();
+        els.rulesStrip.innerHTML = `<span style="font-size:12px;font-weight:900;color:#f5d284;">${L().rulesLabel}</span><span style="font-size:12px;color:#888;">${L().noRules}</span>`;
+      } else {
+        renderView(latestView);
+      }
+      if (els.overlay.classList.contains('open') && activeModalRenderer) {
+        activeModalRenderer();
+      }
+    }
+
+    function setLog(key, vars = {}) {
+      G.logSpec = { key, vars };
+      G.log = formatLogSpec(G.logSpec);
+    }
+
+    function actorVars(p, prefix) {
+      const out = {};
+      out[prefix] = p.name;
+      if (p.isBoss) { out[prefix + 'BossIdx'] = p.bossIdx; out[prefix + 'BossLv'] = p.bossExtraLv || 0; }
+      if (p.isDefaultPlayer) out[prefix + 'Default'] = true;
+      return out;
+    }
+
+    function loadBest() {
+      try { return Number(localStorage.getItem('best_crooked_roulette') || 0); } catch (_) { return 0; }
+    }
+    function saveBest(wins) {
+      try {
+        if (wins > loadBest()) localStorage.setItem('best_crooked_roulette', String(wins));
+      } catch (_) {}
+    }
+
+    function randomItem(excludeSteal = false) {
+      const pool = excludeSteal ? ITEM_KEYS.filter((k) => k !== 'steal') : ITEM_KEYS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function getPlayer(id) { return G.players.find((p) => p.id === id); }
+    function hasRule(p, id) { return p.rules.includes(id); }
+
+    function calcDamage(shooter) {
+      let dmg = 1 + shooter.blankCharge;
+      if (hasRule(shooter, 'berserk') && shooter.hp <= 2) dmg += 1;
+      if (G.sawed) dmg *= hasRule(shooter, 'triple_saw') ? 3 : 2;
+      return dmg;
+    }
+
+    function getBossIndex() { return Math.min(BOSSES.length - 1, G.stage - 1); }
+    function getBossDef() { return BOSSES[getBossIndex()]; }
+
+    function spawnEjectedShell(isLive) {
+      const div = document.createElement('div');
+      div.className = 'ejected-shell';
+      div.innerHTML = shellSVG(isLive, 30);
+      els.gunArena.appendChild(div);
+      setTimeout(() => div.remove(), 760);
+    }
+
+    function showTauntFor(senderId, text, tauntId) {
+      SFX.pop(senderId === myId ? 1.15 : 0.9);
+      const el = senderId === myId
+        ? els.meTaunt
+        : els.opponentsRow.querySelector(`[data-taunt-id="${senderId}"]`);
+      if (!el) return;
+      el.textContent = (tauntId && L().taunts[tauntId]) ? L().taunts[tauntId].bubble : text;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function playLocalFx(fx) {
+      if (fx.sound && SFX[fx.sound]) SFX[fx.sound]();
+      if (fx.shake) {
+        els.arena.classList.remove('shake', 'flash-red');
+        void els.arena.offsetWidth;
+        els.arena.classList.add('shake');
+        if (fx.flash) els.arena.classList.add('flash-red');
+      }
+      if (fx.aimTargetId) {
+        els.gunWrap.classList.remove('aim-top', 'aim-bottom', 'recoil-top', 'recoil-bottom');
+        els.gunWrap.classList.add(fx.aimTargetId === myId ? 'aim-bottom' : 'aim-top');
+      }
+      if (fx.recoilTargetId) {
+        els.gunWrap.classList.add(fx.recoilTargetId === myId ? 'recoil-bottom' : 'recoil-top');
+      }
+      if (fx.clearAim) {
+        els.gunWrap.classList.remove('aim-top', 'aim-bottom', 'recoil-top', 'recoil-bottom');
+      }
+      if (fx.ejectShell !== undefined) {
+        spawnEjectedShell(fx.ejectShell === 1);
+      }
+      if (fx.comicKind || fx.comicText) {
+        let label = fx.comicText || '';
+        if (fx.comicKind === 'bounce') label = L().fxBounce(fx.dmg);
+        else if (fx.comicKind === 'bang') label = L().fxBang(fx.dmg);
+        else if (fx.comicKind === 'click') label = L().fxClick;
+        els.comicFx.textContent = label;
+        els.comicFx.className = `comic-fx ${fx.comicLive ? 'live-fx' : 'blank-fx'} show`;
+      }
+    }
+
+    function broadcastFx(fx) {
+      playLocalFx(fx);
+      if (MODE === 'host') {
+        Object.values(hostConns).forEach((c) => {
+          if (c && c.open) c.send({ type: 'fx', fx });
+        });
+      }
+    }
+
+    function broadcastMsg(payload) {
+      if (MODE === 'host') {
+        Object.values(hostConns).forEach((c) => {
+          if (c && c.open) c.send(payload);
+        });
+      }
+    }
+
+    function buildViewFor(pid) {
+      const me = getPlayer(pid);
+      const opps = G.players.filter((p) => p.id !== pid);
+      const liveLeft = G.chamber.filter((x) => x === 1).length;
+      const blankLeft = G.chamber.filter((x) => x === 0).length;
+      const total = G.chamber.length;
+      const tailShell = (hasRule(me, 'xray_tail') && total >= 1) ? G.chamber[total - 1] : null;
+
+      return {
+        mode: MODE === 'solo' ? 'solo' : 'pvp',
+        stage: G.stage,
+        pvpRound: G.pvpRound,
+        playerCount: G.players.length,
+        turnId: G.turnId,
+        busy: G.busy,
+        sawed: G.sawed,
+        log: G.log,
+        logSpec: G.logSpec,
+        liveLeft,
+        blankLeft,
+        total,
+        knownNext: me.knowsNext,
+        tailShell,
+        meDmg: calcDamage(me),
+        me: {
+          id: me.id, name: me.name, isDefaultPlayer: !!me.isDefaultPlayer,
+          avatar: me.avatar, hp: me.hp, maxHp: me.maxHp,
+          cuffed: me.cuffed, blankCharge: me.blankCharge, items: [...me.items], rules: [...me.rules], wins: me.wins
+        },
+        opps: opps.map((o) => ({
+          id: o.id, name: o.name, isBoss: !!o.isBoss, bossIdx: o.bossIdx, bossExtraLv: o.bossExtraLv || 0,
+          avatar: o.avatar, trait: o.trait, traitKey: o.traitKey, hp: o.hp, maxHp: o.maxHp,
+          cuffed: o.cuffed, blankCharge: o.blankCharge, items: [...o.items], rulesCount: o.rules.length, wins: o.wins
+        }))
+      };
+    }
+
+    function syncAllViews() {
+      if (MODE === 'guest') {
+        if (latestView) renderView(latestView);
+        return;
+      }
+      renderView(buildViewFor('p0'));
+      if (MODE === 'host') {
+        Object.entries(hostConns).forEach(([pid, c]) => {
+          if (c && c.open) c.send({ type: 'state', view: buildViewFor(pid) });
+        });
+      }
+    }
+
+    function ensureValidTarget(v) {
+      const aliveOpps = v.opps.filter((o) => o.hp > 0);
+      if (aliveOpps.length === 0) {
+        selectedTargetId = null;
+        return null;
+      }
+      if (!aliveOpps.some((o) => o.id === selectedTargetId)) {
+        selectedTargetId = aliveOpps[0].id;
+      }
+      return aliveOpps.find((o) => o.id === selectedTargetId);
+    }
+
+    function renderView(v) {
+      latestView = v;
+      const isPvp = v.mode === 'pvp';
+      const targetOpp = ensureValidTarget(v);
+      const turnIsMe = v.turnId === v.me.id && v.me.hp > 0;
+
+      els.tauntBar.classList.toggle('show', isPvp);
+      els.onlineBadge.style.display = isPvp ? 'inline-block' : 'none';
+      if (isPvp && myRoomCode) {
+        els.onlineBadge.textContent = L().onlineRoomBadge(myRoomCode, v.playerCount);
+      }
+
+      if (isPvp) {
+        els.stageBadge.textContent = L().stagePvp(v.playerCount, v.pvpRound);
+        els.scoreTop.innerHTML = L().pvpWins(v.me.wins);
+      } else {
+        const oppName = v.opps[0] ? formatPlayerName(v.opps[0]) : '';
+        els.stageBadge.textContent = L().stageSolo(v.stage, oppName);
+        els.scoreTop.innerHTML = L().soloBest(loadBest());
+      }
+
+      // Render Opponents Row
+      els.opponentsRow.innerHTML = '';
+      v.opps.forEach((o) => {
+        const card = document.createElement('div');
+        const isTargeted = targetOpp && o.id === targetOpp.id;
+        const isTurn = v.turnId === o.id && o.hp > 0;
+        const canSelect = v.opps.length > 1 && o.hp > 0;
+        card.className = `fighter-card ${canSelect ? 'selectable' : ''} ${isTargeted ? 'targeted' : ''} ${isTurn ? 'turn-now' : ''} ${o.hp <= 0 ? 'dead' : ''}`;
+
+        const chips = [];
+        if (o.cuffed) chips.push(`<span class="status-chip cuffed">${L().cuffedChip}</span>`);
+        if (o.blankCharge > 0) chips.push(`<span class="status-chip">${L().chargeChip(o.blankCharge)}</span>`);
+        if (o.rulesCount > 0) chips.push(`<span class="status-chip" style="background:rgba(168,85,247,0.28);color:#f3e8ff;border-color:rgba(192,132,252,0.5);">${L().cardsChip(o.rulesCount)}</span>`);
+        if (isPvp) chips.push(`<span class="status-chip wins">${L().winsChip(o.wins)}</span>`);
+
+        const itemsHtml = o.items.length === 0
+          ? `<span style="font-size:11px;color:#737d87;">${L().noItems}</span>`
+          : o.items.map((id) => `<div class="item-btn opp-item"><span class="item-icon">${ITEMS[id].icon}</span><span class="item-name">${getItemName(id)}</span></div>`).join('');
+
+        const oName = formatPlayerName(o);
+        const oTrait = o.hp <= 0 ? L().eliminated : formatPlayerTrait(o);
+
+        card.innerHTML = `
+          ${isTargeted && v.opps.length > 1 ? `<div class="target-tag">${L().targetTag}</div>` : ''}
+          <div class="taunt-bubble" data-taunt-id="${o.id}"></div>
+          <div class="fighter-head">
+            <div class="fighter-id">
+              <div class="avatar-box">${o.hp > 0 ? o.avatar : '💀'}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${oName} ${isTurn ? '⚡' : ''}</div>
+                <div style="font-size:11.5px;color:#98a2ad;">${oTrait}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <div class="hp-bars">${renderHpPips(o.hp, o.maxHp)}</div>
+              <div class="status-chips">${chips.join('')}</div>
+            </div>
+          </div>
+          <div class="item-tray">${itemsHtml}</div>
+        `;
+        if (canSelect) {
+          card.onclick = () => {
+            selectedTargetId = o.id;
+            SFX.pop(1.1);
+            renderView(latestView);
+          };
+        }
+        els.opponentsRow.appendChild(card);
+      });
+
+      // Render Brass Ammo Rack
+      if (v.total === 0) {
+        els.ammoRack.innerHTML = `<span style="font-weight:800;font-size:13px;color:#f5d284;">${L().reloading}</span>`;
+        els.oddsBadge.className = 'odds-badge';
+        els.oddsBadge.textContent = L().preparing;
+      } else {
+        let rack = `<span style="font-size:12px;font-weight:800;color:#d4a654;margin-right:4px;">${L().remaining}</span>`;
+        for (let i = 0; i < v.liveLeft; i++) rack += shellSVG(true, 26);
+        for (let i = 0; i < v.blankLeft; i++) rack += shellSVG(false, 26);
+        if (v.tailShell !== null) {
+          rack += `<span style="font-size:12px;font-weight:800;color:#f5d284;margin-left:6px;">${v.tailShell === 1 ? L().tailLive : L().tailBlank}</span>`;
+        }
+        els.ammoRack.innerHTML = rack;
+
+        if (v.knownNext !== null) {
+          const isLive = v.knownNext === 1;
+          els.oddsBadge.className = `odds-badge ${isLive ? 'known-live' : 'known-blank'}`;
+          els.oddsBadge.textContent = isLive ? L().knownLive : L().knownBlank;
+        } else {
+          const pct = Math.round((v.liveLeft / v.total) * 100);
+          els.oddsBadge.className = 'odds-badge';
+          els.oddsBadge.textContent = L().liveOdds(pct);
+        }
+      }
+
+      els.gunWrap.classList.toggle('sawed', v.sawed);
+      els.logLine.textContent = formatLogSpec(v.logSpec, v.log);
+
+      // Render Self Card
+      els.meCard.classList.toggle('turn-now', turnIsMe && !v.busy);
+      els.meCard.classList.toggle('dead', v.me.hp <= 0);
+      els.meAvatar.textContent = v.me.hp > 0 ? v.me.avatar : '💀';
+      els.meName.textContent = `${formatPlayerName(v.me)} ${L().youTag}`;
+      els.meHp.innerHTML = renderHpPips(v.me.hp, v.me.maxHp);
+
+      const meChips = [];
+      if (v.me.cuffed) meChips.push(`<span class="status-chip cuffed">${L().meCuffedChip}</span>`);
+      if (v.sawed) meChips.push(`<span class="status-chip sawed">${L().sawedChip(v.me.rules.includes('triple_saw') && turnIsMe ? 3 : 2)}</span>`);
+      if (v.me.blankCharge > 0) meChips.push(`<span class="status-chip">${L().meChargeChip(v.me.blankCharge)}</span>`);
+      els.meStatus.innerHTML = meChips.join('');
+
+      const activeTurnPlayer = v.turnId === v.me.id ? v.me : v.opps.find((o) => o.id === v.turnId);
+      els.turnHint.textContent = v.me.hp <= 0
+        ? L().hintDead
+        : turnIsMe
+          ? (v.busy ? L().hintBusy : (v.opps.length > 1 ? L().hintMyTurnMulti : L().hintMyTurnSolo))
+          : L().hintWait(activeTurnPlayer ? formatPlayerName(activeTurnPlayer) : '');
+
+      // My Items
+      const canAct = turnIsMe && !v.busy && v.total > 0 && targetOpp !== null;
+      els.meItems.innerHTML = '';
+      if (v.me.items.length === 0) {
+        els.meItems.innerHTML = `<span style="font-size:12px;color:#737d87;">${L().pocketEmpty}</span>`;
+      } else {
+        v.me.items.forEach((id, idx) => {
+          const it = ITEMS[id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-btn';
+          const blocked = !canAct
+            || (id === 'saw' && v.sawed)
+            || (id === 'cuff' && targetOpp.cuffed)
+            || (id === 'heal' && v.me.hp >= v.me.maxHp)
+            || (id === 'steal' && targetOpp.items.length === 0);
+          btn.disabled = blocked;
+          btn.innerHTML = `<span class="item-icon">${it.icon}</span><div><div class="item-name">${getItemName(id)}</div><div class="item-sub">${getItemSub(id)}</div></div>`;
+          btn.onclick = () => onClickItem(idx);
+          els.meItems.appendChild(btn);
+        });
+      }
+
+      // Fire Buttons
+      els.fireOppBtn.disabled = !canAct;
+      els.fireSelfBtn.disabled = !canAct;
+      els.fireOppLabel.textContent = targetOpp ? L().fireOppLabel(formatPlayerName(targetOpp)) : L().fireOppDefault;
+      els.fireOppSub.textContent = L().fireOppSub(v.meDmg);
+      els.fireSelfLabel.textContent = L().fireSelfLabel;
+      els.fireSelfSub.textContent = v.me.rules.includes('vamp_blank') ? L().fireSelfSubVamp : L().fireSelfSub;
+
+      // Rules Strip
+      const rHtml = [`<span style="font-size:12px;font-weight:900;color:#f5d284;">${L().rulesLabel}</span>`];
+      if (v.me.rules.length === 0) {
+        rHtml.push(`<span style="font-size:12px;color:#737d87;">${L().noRules}</span>`);
+      } else {
+        v.me.rules.forEach((id) => {
+          const r = getRuleObj(id);
+          if (r) rHtml.push(`<span class="rule-card-pill" title="${r.desc[LANG]}">${r.icon} ${r.name[LANG]}</span>`);
+        });
+      }
+      els.rulesStrip.innerHTML = rHtml.join('');
+    }
+
+    // =========================================================================
+    // INPUT ROUTING
+    // =========================================================================
+    function onClickItem(idx) {
+      if (!selectedTargetId) return;
+      if (MODE === 'guest') {
+        if (guestConn && guestConn.open) guestConn.send({ type: 'use_item', idx, targetId: selectedTargetId });
+        return;
+      }
+      handleUseItem('p0', idx, selectedTargetId);
+    }
+
+    function onClickFire(isSelf) {
+      const targetId = isSelf ? myId : selectedTargetId;
+      if (!targetId) return;
+      if (MODE === 'guest') {
+        if (guestConn && guestConn.open) guestConn.send({ type: 'fire', targetId });
+        return;
+      }
+      handleFire('p0', targetId);
+    }
+
+    // =========================================================================
+    // AUTHORITATIVE ENGINE (Solo & Host 2–4P)
+    // =========================================================================
+    function showReloadModal(shells, liveCount, blankCount) {
+      SFX.rack();
+      activeModalRenderer = () => {
+        const preview = shells.map((s) => shellSVG(s === 1, 36)).join('');
+        els.modal.innerHTML = `
+          <h2>${L().reloadTitle}</h2>
+          <p>${L().reloadBody(liveCount, blankCount)}</p>
+          <div style="display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;">${preview}</div>
+          <p style="font-size:13px;color:#f5d284;margin-bottom:0;">${L().reloadSub}</p>
+        `;
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    async function reloadChamber() {
+      const token = runToken;
+      G.busy = true;
+      G.players.forEach((p) => { p.knowsNext = null; });
+      G.sawed = false;
+
+      const aliveCount = G.players.filter((p) => p.hp > 0).length;
+      const baseTotal = aliveCount >= 3 ? 5 : 3;
+      const total = Math.min(8, baseTotal + Math.floor(Math.random() * 3) + (MODE === 'solo' && G.stage >= 3 ? 1 : 0));
+      const liveRatio = (MODE === 'solo' && G.stage >= 4) ? 0.58 : 0.48;
+      const liveCount = Math.max(1, Math.min(total - 1, Math.round(total * liveRatio)));
+      const blankCount = total - liveCount;
+      const shells = [...Array(liveCount).fill(1), ...Array(blankCount).fill(0)];
+
+      showReloadModal(shells, liveCount, blankCount);
+      broadcastMsg({ type: 'reload_modal', shells, liveCount, blankCount });
+      await sleep(1600);
+      if (token !== runToken) return;
+      activeModalRenderer = null;
+      els.overlay.classList.remove('open');
+      broadcastMsg({ type: 'close_modal' });
+
+      for (let i = shells.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shells[i], shells[j]] = [shells[j], shells[i]];
+      }
+      G.chamber = shells;
+
+      G.players.forEach((p) => {
+        if (p.hp <= 0) return;
+        let gain = hasRule(p, 'klepto') ? 3 : 2;
+        if (MODE === 'solo' && p.id === 'boss') gain = 2 + getBossDef().extraItems;
+        for (let i = 0; i < gain && p.items.length < 6; i++) {
+          p.items.push(randomItem(MODE === 'solo' && p.id === 'boss' && G.stage === 1));
+        }
+      });
+
+      broadcastFx({ sound: 'rack' });
+      G.busy = false;
+      const cur = getPlayer(G.turnId);
+      setLog('reloaded', { live: liveCount, blank: blankCount, ...actorVars(cur, 'turn'), turnName: cur.name });
+      syncAllViews();
+    }
+
+    async function handleUseItem(pid, idx, targetId) {
+      if (G.turnId !== pid || G.busy || G.chamber.length === 0) return;
+      const me = getPlayer(pid);
+      const target = getPlayer(targetId) || G.players.find((p) => p.id !== pid && p.hp > 0);
+      if (!me || me.hp <= 0 || !target || idx < 0 || idx >= me.items.length) return;
+
+      const id = me.items[idx];
+      if ((id === 'saw' && G.sawed) || (id === 'cuff' && target.cuffed) || (id === 'heal' && me.hp >= me.maxHp) || (id === 'steal' && target.items.length === 0)) {
+        return;
+      }
+
+      me.items.splice(idx, 1);
+
+      if (id === 'peek') {
+        broadcastFx({ sound: 'cheat' });
+        me.knowsNext = G.chamber[0];
+        setLog('peek', actorVars(me, 'actor'));
+      } else if (id === 'invert') {
+        broadcastFx({ sound: 'cheat' });
+        G.chamber[0] = G.chamber[0] === 1 ? 0 : 1;
+        G.players.forEach((p) => {
+          if (p.id === pid && p.knowsNext !== null) p.knowsNext = G.chamber[0];
+          else if (p.id !== pid) p.knowsNext = null;
+        });
+        setLog('invert', actorVars(me, 'actor'));
+      } else if (id === 'saw') {
+        broadcastFx({ sound: 'saw' });
+        G.sawed = true;
+        setLog('saw', { ...actorVars(me, 'actor'), mult: hasRule(me, 'triple_saw') ? 3 : 2 });
+      } else if (id === 'cuff') {
+        broadcastFx({ sound: 'cuff' });
+        target.cuffed = true;
+        setLog('cuff', { ...actorVars(me, 'actor'), ...actorVars(target, 'target') });
+      } else if (id === 'eject') {
+        broadcastFx({ sound: 'rack', ejectShell: G.chamber[0] });
+        const out = G.chamber.shift();
+        G.players.forEach((p) => { p.knowsNext = null; });
+        setLog('eject', { ...actorVars(me, 'actor'), isLive: out === 1 });
+        syncAllViews();
+        if (G.chamber.length === 0) {
+          await sleep(850);
+          await reloadChamber();
+          return;
+        }
+      } else if (id === 'heal') {
+        broadcastFx({ sound: 'heal' });
+        me.hp = Math.min(me.maxHp, me.hp + 1);
+        setLog('heal', actorVars(me, 'actor'));
+      } else if (id === 'steal') {
+        broadcastFx({ sound: 'coin' });
+        const ri = Math.floor(Math.random() * target.items.length);
+        const stolen = target.items.splice(ri, 1)[0];
+        me.items.push(stolen);
+        setLog('steal', { ...actorVars(me, 'actor'), ...actorVars(target, 'target'), itemId: stolen });
+      }
+      syncAllViews();
+    }
+
+    function nextAliveTurnId(fromId) {
+      const idx = G.players.findIndex((p) => p.id === fromId);
+      const n = G.players.length;
+      for (let step = 1; step <= n * 2; step++) {
+        const cand = G.players[(idx + step) % n];
+        if (cand.hp <= 0) continue;
+        if (cand.cuffed) {
+          cand.cuffed = false;
+          setLog('skipCuffed', actorVars(cand, 'actor'));
+          continue;
+        }
+        return cand.id;
+      }
+      return fromId;
+    }
+
+    async function handleFire(shooterId, targetId) {
+      if (G.turnId !== shooterId || G.busy || G.chamber.length === 0) return;
+      const shooter = getPlayer(shooterId);
+      let target = getPlayer(targetId);
+      if (!shooter || shooter.hp <= 0 || !target || target.hp <= 0) return;
+
+      const token = runToken;
+      G.busy = true;
+      syncAllViews();
+
+      broadcastFx({ aimTargetId: target.id });
+      await sleep(360);
+      if (token !== runToken) return;
+
+      const shell = G.chamber.shift();
+      G.players.forEach((p) => { p.knowsNext = null; });
+
+      let bounced = false;
+      if (shell === 1 && target.id === shooter.id && hasRule(shooter, 'fake_death') && Math.random() < 0.5) {
+        const other = G.players.find((p) => p.id !== shooter.id && p.hp > 0);
+        if (other) {
+          target = other;
+          bounced = true;
+        }
+      }
+
+      if (shell === 1) {
+        const dmg = calcDamage(shooter);
+        broadcastFx({
+          sound: 'blast',
+          recoilTargetId: target.id,
+          ejectShell: 1,
+          comicKind: bounced ? 'bounce' : 'bang',
+          dmg,
+          comicText: bounced ? L().fxBounce(dmg) : L().fxBang(dmg),
+          comicLive: true,
+          shake: true,
+          flash: true
+        });
+
+        shooter.blankCharge = 0;
+        G.sawed = false;
+        target.hp = Math.max(0, target.hp - dmg);
+
+        let thornsHit = false;
+        if (hasRule(target, 'thorns') && shooter.id !== target.id && shooter.hp > 0) {
+          shooter.hp = Math.max(0, shooter.hp - 1);
+          thornsHit = true;
+        }
+        setLog('hitLive', {
+          bounced, dmg, thorns: thornsHit,
+          ...actorVars(target, 'target'),
+          ...actorVars(shooter, 'shooter')
+        });
+
+        if (hasRule(target, 'blood_loot') && target.hp > 0) {
+          for (let k = 0; k < 2 && target.items.length < 6; k++) target.items.push(randomItem());
+        }
+      } else {
+        broadcastFx({
+          sound: 'dryClick',
+          ejectShell: 0,
+          comicKind: 'click',
+          comicText: L().fxClick,
+          comicLive: false
+        });
+        G.sawed = false;
+        G.players.forEach((p) => { if (p.hp > 0 && hasRule(p, 'blank_charge')) p.blankCharge++; });
+
+        if (shooter.id === target.id) {
+          if (hasRule(shooter, 'vamp_blank') && shooter.hp < shooter.maxHp) {
+            shooter.hp++;
+            setLog('blankSelfVamp', actorVars(shooter, 'shooter'));
+          } else {
+            setLog('blankSelf', actorVars(shooter, 'shooter'));
+          }
+        } else {
+          setLog('blankOpp');
+        }
+      }
+
+      syncAllViews();
+      await sleep(760);
+      if (token !== runToken) return;
+      broadcastFx({ clearAim: true });
+
+      const alive = G.players.filter((p) => p.hp > 0);
+      if (alive.length <= 1) {
+        const winner = alive[0] || shooter;
+        handleRoundEnd(winner);
+        return;
+      }
+
+      const keptTurn = (shell === 0 && shooter.id === target.id);
+      if (!keptTurn) {
+        G.turnId = nextAliveTurnId(shooter.id);
+      }
+
+      if (G.chamber.length === 0) {
+        await reloadChamber();
+      }
+
+      G.busy = false;
+      syncAllViews();
+
+      if (MODE === 'solo' && G.turnId === 'boss') {
+        runSoloBossAI();
+      }
+    }
+
+    async function runSoloBossAI() {
+      if (MODE !== 'solo' || G.turnId !== 'boss') return;
+      const boss = getPlayer('boss');
+      const player = getPlayer('p0');
+      if (!boss || boss.hp <= 0 || player.hp <= 0) return;
+
+      const token = runToken;
+      G.busy = true;
+      syncAllViews();
+      await sleep(750);
+      if (token !== runToken) return;
+
+      for (let step = 0; step < 2; step++) {
+        if (G.chamber.length === 0) break;
+        const liveLeft = G.chamber.filter((x) => x === 1).length;
+        const total = G.chamber.length;
+        const liveProb = liveLeft / total;
+
+        let chosenIdx = -1;
+        if (boss.hp < boss.maxHp && boss.items.includes('heal')) chosenIdx = boss.items.indexOf('heal');
+        else if (boss.knowsNext === null && liveLeft > 0 && liveLeft < total && boss.items.includes('peek')) chosenIdx = boss.items.indexOf('peek');
+        else if (boss.knowsNext === 0 && boss.items.includes('invert')) chosenIdx = boss.items.indexOf('invert');
+        else if (!player.cuffed && boss.items.includes('cuff') && total >= 2) chosenIdx = boss.items.indexOf('cuff');
+        else if (!G.sawed && (boss.knowsNext === 1 || liveProb >= 0.65) && boss.items.includes('saw')) chosenIdx = boss.items.indexOf('saw');
+        else if (player.items.length > 0 && boss.items.includes('steal')) chosenIdx = boss.items.indexOf('steal');
+        else if (boss.knowsNext === null && liveProb === 0.5 && boss.items.includes('eject') && total >= 2) chosenIdx = boss.items.indexOf('eject');
+
+        if (chosenIdx === -1) break;
+        G.busy = false;
+        await handleUseItem('boss', chosenIdx, 'p0');
+        if (token !== runToken) return;
+        G.busy = true;
+        await sleep(780);
+        if (token !== runToken) return;
+      }
+
+      const liveLeft = G.chamber.filter((x) => x === 1).length;
+      const total = G.chamber.length;
+      let targetId = 'p0';
+      if (boss.knowsNext !== null) targetId = boss.knowsNext === 1 ? 'p0' : 'boss';
+      else if (liveLeft === 0) targetId = 'boss';
+      else if (liveLeft === total) targetId = 'p0';
+      else if (G.stage === 1 && Math.random() < 0.22) targetId = Math.random() < 0.5 ? 'boss' : 'p0';
+      else targetId = (liveLeft / total) >= 0.5 ? 'p0' : 'boss';
+
+      G.busy = false;
+      await handleFire('boss', targetId);
+    }
+
+    // =========================================================================
+    // ROUND END & RULE DRAFT
+    // =========================================================================
+    function renderPvpRoundOverModal(data, isHost) {
+      activeModalRenderer = () => {
+        const scoreBoard = data.players
+          .map((p) => `<div class="seat-item filled">${p.avatar} ${p.name}: ${p.wins} ${L().pvpWinsUnit} ${p.id === data.winnerId ? L().pvpCrown : ''}</div>`)
+          .join('');
+        const grantedText = data.granted
+          .map((g) => {
+            const card = getRuleObj(g.cardId);
+            return L().pvpGotCard(g.name, card ? `${card.icon} ${card.name[LANG]}` : g.cardId);
+          })
+          .join(' ｜ ');
+        const comebackHtml = grantedText
+          ? `<p style="color:#f5d284;font-size:13px;">${L().pvpComebackPrefix}${grantedText}</p>`
+          : '';
+
+        if (isHost) {
+          els.modal.innerHTML = `
+            <h2>${L().pvpRoundTitle(data.winnerName, data.round)}</h2>
+            <div class="seat-list">${scoreBoard}</div>
+            ${comebackHtml}
+            <div class="fire-row">
+              <button class="p5-btn p5-cyan" id="pvp-next-btn" type="button"><span>${L().pvpNextBtn(data.round + 1)}</span><small>${L().pvpNextSub}</small></button>
+              <button class="p5-btn p5-red" id="pvp-exit-btn" type="button"><span>${L().pvpExitBtn}</span></button>
+            </div>
+          `;
+          document.getElementById('pvp-next-btn').onclick = startNextPvpRound;
+          document.getElementById('pvp-exit-btn').onclick = openLobby;
+        } else {
+          els.modal.innerHTML = `
+            <h2>${L().pvpRoundTitle(data.winnerName, data.round)}</h2>
+            <div class="seat-list">${scoreBoard}</div>
+            ${comebackHtml}
+            <p style="color:#2dd4bf;margin-bottom:0;">${L().pvpWaitNext(data.round + 1)}</p>
+          `;
+        }
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    function handleRoundEnd(winner) {
+      winner.wins++;
+
+      if (MODE === 'solo') {
+        const boss = getPlayer('boss');
+        if (winner.id === 'p0') {
+          SFX.win();
+          saveBest(winner.wins);
+          showRuleDraftModal(winner, boss.bossIdx, boss.bossExtraLv || 0, (cardId) => {
+            if (cardId) winner.rules.push(cardId);
+            else winner.maxHp++;
+            G.stage++;
+            startSoloStage();
+          });
+        } else {
+          SFX.lose();
+          const stageNum = G.stage;
+          const bIdx = boss.bossIdx;
+          const bLv = boss.bossExtraLv || 0;
+          const pWins = getPlayer('p0').wins;
+          activeModalRenderer = () => {
+            els.modal.innerHTML = `
+              <h2>${L().soloLoseTitle}</h2>
+              <p>${L().soloLoseBody(stageNum, getBossDisplayName(bIdx, bLv), pWins)}</p>
+              <div class="fire-row">
+                <button class="p5-btn p5-cyan" id="retry-solo" type="button"><span>${L().retrySolo}</span><small>${L().retrySoloSub}</small></button>
+                <button class="p5-btn p5-yellow" id="back-lobby" type="button"><span>${L().backLobby}</span><small>${L().backLobbySub}</small></button>
+              </div>
+            `;
+            document.getElementById('retry-solo').onclick = startSoloRun;
+            document.getElementById('back-lobby').onclick = openLobby;
+          };
+          activeModalRenderer();
+          els.overlay.classList.add('open');
+        }
+        return;
+      }
+
+      // PvP 2–4 Player Mode
+      const granted = [];
+      G.players.forEach((p) => {
+        if (p.id === winner.id) return;
+        const avail = RULE_CARDS.filter((r) => !p.rules.includes(r.id));
+        if (avail.length > 0) {
+          const card = avail[Math.floor(Math.random() * avail.length)];
+          p.rules.push(card.id);
+          granted.push({ name: p.name, cardId: card.id });
+        }
+      });
+
+      const pvpData = {
+        winnerId: winner.id,
+        winnerName: winner.name,
+        round: G.pvpRound,
+        players: G.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, wins: p.wins })),
+        granted
+      };
+
+      SFX.win();
+      renderPvpRoundOverModal(pvpData, true);
+      broadcastMsg({ type: 'pvp_round_over', data: pvpData });
+    }
+
+    function showRuleDraftModal(player, bossIdx, bossExtraLv, onPick) {
+      const picks = RULE_CARDS.filter((r) => !player.rules.includes(r.id)).sort(() => Math.random() - 0.5).slice(0, 3);
+      activeModalRenderer = () => {
+        els.modal.innerHTML = `
+          <h2>${L().soloWinHead(getBossDisplayName(bossIdx, bossExtraLv))}</h2>
+          <p>${L().soloWinDesc}</p>
+          <div class="draft-grid" id="draft-grid"></div>
+        `;
+        const grid = document.getElementById('draft-grid');
+        if (picks.length === 0) {
+          grid.innerHTML = `<button class="draft-card" id="no-rule-btn" type="button"><div class="draft-icon">👑</div><div class="draft-title">${L().allRulesTitle}</div><div class="draft-desc">${L().allRulesDesc}</div></button>`;
+          document.getElementById('no-rule-btn').onclick = () => { SFX.buy(); activeModalRenderer = null; onPick(null); };
+        } else {
+          picks.forEach((card) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'draft-card';
+            btn.innerHTML = `<div class="draft-icon">${card.icon}</div><div class="draft-title">${card.name[LANG]}</div><div class="draft-desc">${card.desc[LANG]}</div>`;
+            btn.onclick = () => { SFX.buy(); activeModalRenderer = null; onPick(card.id); };
+            grid.appendChild(btn);
+          });
+        }
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    // =========================================================================
+    // START SOLO & START 2–4P PVP
+    // =========================================================================
+    async function startSoloStage() {
+      const bIdx = getBossIndex();
+      const bossDef = BOSSES[bIdx];
+      const extraHp = G.stage > BOSSES.length ? (G.stage - BOSSES.length) : 0;
+      const p0 = getPlayer('p0');
+      const boss = getPlayer('boss');
+      boss.isBoss = true;
+      boss.bossIdx = bIdx;
+      boss.bossExtraLv = extraHp;
+      boss.name = getBossDisplayName(bIdx, extraHp);
+      boss.avatar = bossDef.avatar;
+      boss.trait = bossDef.trait[LANG];
+      boss.maxHp = bossDef.hp + extraHp;
+      boss.hp = boss.maxHp;
+      p0.hp = p0.maxHp;
+      p0.items = []; boss.items = [];
+      p0.cuffed = false; boss.cuffed = false;
+      p0.blankCharge = 0; boss.blankCharge = 0;
+      G.sawed = false;
+      G.turnId = 'p0';
+      G.chamber = [];
+
+      if (hasRule(p0, 'first_strike')) boss.hp = Math.max(1, boss.hp - 1);
+      activeModalRenderer = null;
+      els.overlay.classList.remove('open');
+      syncAllViews();
+      await reloadChamber();
+    }
+
+    function startSoloRun() {
+      disconnectAll();
+      MODE = 'solo';
+      myId = 'p0';
+      runToken++;
+      const hasCustomNick = !!myNickname;
+      G = {
+        stage: 1,
+        pvpRound: 1,
+        chamber: [],
+        turnId: 'p0',
+        busy: false,
+        sawed: false,
+        logSpec: { key: 'prepReload', vars: {} },
+        log: L().logs.prepReload(),
+        players: [
+          { id: 'p0', name: hasCustomNick ? myNickname : L().defaultPlayer, isDefaultPlayer: !hasCustomNick, avatar: '😈', trait: '', hp: 4, maxHp: 4, items: [], rules: [], cuffed: false, knowsNext: null, blankCharge: 0, wins: 0 },
+          { id: 'boss', isBoss: true, bossIdx: 0, bossExtraLv: 0, name: BOSSES[0].name[LANG], avatar: BOSSES[0].avatar, trait: BOSSES[0].trait[LANG], hp: 3, maxHp: 3, items: [], rules: [], cuffed: false, knowsNext: null, blankCharge: 0, wins: 0 }
+        ]
+      };
+      startSoloStage();
+    }
+
+    async function startNextPvpRound() {
+      G.pvpRound++;
+      G.sawed = false;
+      G.chamber = [];
+      G.players.forEach((p) => {
+        p.hp = p.maxHp;
+        p.items = [];
+        p.cuffed = false;
+        p.blankCharge = 0;
+        p.knowsNext = null;
+      });
+      G.players.forEach((p) => {
+        if (hasRule(p, 'first_strike')) {
+          G.players.forEach((o) => { if (o.id !== p.id) o.hp = Math.max(1, o.hp - 1); });
+        }
+      });
+      G.turnId = G.players[(G.pvpRound - 1) % G.players.length].id;
+      activeModalRenderer = null;
+      els.overlay.classList.remove('open');
+      broadcastMsg({ type: 'close_modal' });
+      syncAllViews();
+      await reloadChamber();
+    }
+
+    // =========================================================================
+    // 2–4 PLAYER PEERJS MULTIPLAYER
+    // =========================================================================
+    function disconnectAll() {
+      if (MODE === 'host') {
+        broadcastMsg({ type: 'host_left' });
+      } else if (MODE === 'guest' && guestConn && guestConn.open) {
+        try { guestConn.send({ type: 'leave' }); } catch (_) {}
+      }
+      Object.values(hostConns).forEach((c) => { try { c.close(); } catch (_) {} });
+      hostConns = {};
+      if (guestConn) { try { guestConn.close(); } catch (_) {} guestConn = null; }
+      if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+      els.onlineBadge.style.display = 'none';
+    }
+
+    function handleGuestLeft(pid) {
+      if (!hostConns[pid] && (!G || !getPlayer(pid) || getPlayer(pid).hp <= 0)) return;
+      delete hostConns[pid];
+      if (!G) {
+        lobbyRoster = lobbyRoster.filter((r) => r.id !== pid);
+        broadcastMsg({ type: 'roster_update', roster: lobbyRoster });
+        renderHostRoomModal();
+        return;
+      }
+      const leftP = getPlayer(pid);
+      if (leftP && leftP.hp > 0) {
+        leftP.hp = 0;
+        leftP.cuffed = false;
+        setLog('guestLeft', actorVars(leftP, 'actor'));
+        const alive = G.players.filter((p) => p.hp > 0);
+        if (alive.length <= 1) {
+          G.busy = false;
+          handleRoundEnd(alive[0] || G.players[0]);
+        } else {
+          if (G.turnId === pid) {
+            G.turnId = nextAliveTurnId(pid);
+            G.busy = false;
+          }
+          syncAllViews();
+        }
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (MODE === 'host') broadcastMsg({ type: 'host_left' });
+      else if (MODE === 'guest' && guestConn && guestConn.open) {
+        try { guestConn.send({ type: 'leave' }); } catch (_) {}
+      }
+    });
+
+    function renderHostRoomModal() {
+      activeModalRenderer = () => {
+        const seatsHtml = [0, 1, 2, 3].map((i) => {
+          const p = lobbyRoster[i];
+          return p
+            ? `<div class="seat-item filled">${p.avatar} ${p.name} ${i === 0 ? L().hostBadge : '✅'}</div>`
+            : `<div class="seat-item">${L().emptySeat(i + 1)}</div>`;
+        }).join('');
+
+        const shareUrl = (location.protocol.startsWith('http'))
+          ? `${location.origin}${location.pathname}?room=${myRoomCode}`
+          : '';
+
+        const canStart = lobbyRoster.length >= 2;
+        els.modal.innerHTML = `
+          <h2>${L().roomOpenTitle}</h2>
+          <p>${L().roomOpenSub}</p>
+          <div class="big-code">${myRoomCode}</div>
+          <div class="seat-list">${seatsHtml}</div>
+          <div class="fire-row">
+            <button class="p5-btn p5-cyan" id="host-start-match" ${canStart ? '' : 'disabled'} type="button">
+              <span>${L().startMatchBtn(lobbyRoster.length)}</span>
+              <small>${canStart ? L().startMatchReady : L().startMatchNeed}</small>
+            </button>
+            <button class="p5-btn p5-yellow" id="copy-room-btn" type="button"><span>${shareUrl ? L().copyInvite : L().copyCode}</span><small>${myRoomCode}</small></button>
+            <button class="p5-btn p5-red" id="cancel-room-btn" type="button"><span>${L().closeRoom}</span></button>
+          </div>
+        `;
+        document.getElementById('copy-room-btn').onclick = () => {
+          navigator.clipboard?.writeText(shareUrl || myRoomCode).catch(() => {});
+          SFX.pop();
+          document.getElementById('copy-room-btn').querySelector('span').textContent = L().copied;
+        };
+        document.getElementById('cancel-room-btn').onclick = openLobby;
+        document.getElementById('host-start-match').onclick = () => {
+          if (lobbyRoster.length < 2) return;
+          SFX.win();
+          runToken++;
+          const startHp = lobbyRoster.length >= 3 ? 3 : 4;
+          G = {
+            stage: 1,
+            pvpRound: 1,
+            chamber: [],
+            turnId: 'p0',
+            busy: false,
+            sawed: false,
+            logSpec: { key: 'allSeated', vars: {} },
+            log: L().logs.allSeated(),
+            players: lobbyRoster.map((r) => ({
+              id: r.id, name: r.name, avatar: r.avatar, trait: L().humanOpp, traitKey: 'humanOpp',
+              hp: startHp, maxHp: startHp, items: [], rules: [],
+              cuffed: false, knowsNext: null, blankCharge: 0, wins: 0
+            }))
+          };
+          els.onlineBadge.textContent = L().onlineRoomBadge(myRoomCode, lobbyRoster.length);
+          activeModalRenderer = null;
+          els.overlay.classList.remove('open');
+          broadcastMsg({ type: 'close_modal' });
+          syncAllViews();
+          reloadChamber();
+        };
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    function createOnlineRoom(nick) {
+      if (typeof Peer === 'undefined') { alert(L().peerMissing); return; }
+      disconnectAll();
+      MODE = 'host';
+      myId = 'p0';
+      myNickname = (nick || '').trim() || L().defaultHost;
+      myRoomCode = String(1000 + Math.floor(Math.random() * 9000));
+      lobbyRoster = [{ id: 'p0', name: myNickname, avatar: PLAYER_AVATARS[0] }];
+
+      activeModalRenderer = () => {
+        els.modal.innerHTML = `<h2>${L().creatingRoom}</h2><p>${L().connectingWait}</p>`;
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+
+      peer = new Peer(PEER_PREFIX + myRoomCode, PEER_CONFIG);
+      peer.on('open', () => { renderHostRoomModal(); });
+
+      peer.on('connection', (incoming) => {
+        if (lobbyRoster.length >= 4 || (G && !els.overlay.classList.contains('open'))) {
+          incoming.on('open', () => { incoming.send({ type: 'rejected', code: 'full', msg: L().roomFullMsg }); incoming.close(); });
+          return;
+        }
+        const seatIdx = lobbyRoster.length;
+        const pid = `p${seatIdx}`;
+        hostConns[pid] = incoming;
+
+        incoming.on('data', (msg) => {
+          if (msg.type === 'hello') {
+            const pName = (msg.name || '').trim() || L().guestSeatName(seatIdx + 1);
+            lobbyRoster.push({ id: pid, name: pName, avatar: PLAYER_AVATARS[seatIdx] });
+            SFX.coin();
+            incoming.send({ type: 'welcome', playerId: pid, roomCode: myRoomCode, roster: lobbyRoster });
+            broadcastMsg({ type: 'roster_update', roster: lobbyRoster });
+            renderHostRoomModal();
+          } else if (msg.type === 'use_item') {
+            handleUseItem(pid, msg.idx, msg.targetId);
+          } else if (msg.type === 'fire') {
+            handleFire(pid, msg.targetId);
+          } else if (msg.type === 'taunt') {
+            showTauntFor(pid, msg.text, msg.tauntId);
+            broadcastMsg({ type: 'taunt', senderId: pid, text: msg.text, tauntId: msg.tauntId });
+          } else if (msg.type === 'leave') {
+            handleGuestLeft(pid);
+          }
+        });
+
+        incoming.on('close', () => handleGuestLeft(pid));
+        incoming.on('error', () => handleGuestLeft(pid));
+      });
+
+      peer.on('error', (err) => {
+        activeModalRenderer = () => {
+          els.modal.innerHTML = `<h2>${L().createFailed}</h2><p>${err.message || err.type}</p><button class="p5-btn p5-cyan" id="err-back" style="margin:0 auto;" type="button"><span>${L().backLobby}</span></button>`;
+          document.getElementById('err-back').onclick = openLobby;
+        };
+        activeModalRenderer();
+      });
+    }
+
+    function renderGuestWaitModal(code, roster) {
+      activeModalRenderer = () => {
+        els.onlineBadge.textContent = L().onlineRoomBadge(code, roster.length);
+        const seats = [0, 1, 2, 3].map((i) => {
+          const r = roster[i];
+          return r
+            ? `<div class="seat-item filled">${r.avatar} ${r.name} ${r.id === myId ? L().youTag : ''}</div>`
+            : `<div class="seat-item">${L().emptySeatShort(i + 1)}</div>`;
+        }).join('');
+        els.modal.innerHTML = `
+          <h2>${L().joinedTitle(code)}</h2>
+          <div class="seat-list">${seats}</div>
+          <p style="color:#f5d284;margin-bottom:0;">${L().waitHostStart}</p>
+        `;
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    function showSimpleModal(titleKey, bodyKey, extraText) {
+      activeModalRenderer = () => {
+        els.modal.innerHTML = `
+          <h2>${L()[titleKey]}</h2>
+          <p>${extraText || L()[bodyKey]}</p>
+          <button class="p5-btn p5-cyan" id="simple-ok" style="margin:0 auto;" type="button"><span>${L().backLobby}</span></button>
+        `;
+        document.getElementById('simple-ok').onclick = openLobby;
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+    }
+
+    function joinOnlineRoom(code, nick) {
+      const clean = (code || '').trim();
+      if (!/^\d{4}$/.test(clean)) { SFX.warn(); alert(L().badCode); return; }
+      if (typeof Peer === 'undefined') { alert(L().peerMissing); return; }
+      disconnectAll();
+      MODE = 'guest';
+      myRoomCode = clean;
+      myNickname = (nick || '').trim() || L().defaultGuest;
+
+      activeModalRenderer = () => {
+        els.modal.innerHTML = `<h2>${L().joiningRoom(clean)}</h2><p id="join-status">${L().joinStep1}</p>`;
+      };
+      activeModalRenderer();
+      els.overlay.classList.add('open');
+
+      peer = new Peer(PEER_CONFIG);
+      peer.on('open', () => {
+        const st = document.getElementById('join-status');
+        if (st) st.textContent = L().joinStep2(clean);
+        guestConn = peer.connect(PEER_PREFIX + clean, { reliable: true });
+        const timeout = setTimeout(() => {
+          if (!guestConn || !guestConn.open) {
+            const iceState = guestConn?.peerConnection?.iceConnectionState || 'unknown';
+            activeModalRenderer = () => {
+              els.modal.innerHTML = `
+                <h2>${L().joinFailedTitle(clean)}</h2>
+                <p>${L().joinFailedBody(iceState)}</p>
+                <button class="p5-btn p5-cyan" id="nf-ok" style="margin:0 auto;" type="button"><span>${L().backLobby}</span></button>
+              `;
+              document.getElementById('nf-ok').onclick = openLobby;
+            };
+            activeModalRenderer();
+          }
+        }, 15000);
+
+        guestConn.on('open', () => {
+          clearTimeout(timeout);
+          const st2 = document.getElementById('join-status');
+          if (st2) st2.textContent = L().joinStep3;
+          guestConn.send({ type: 'hello', name: myNickname });
+        });
+
+        guestConn.on('data', (msg) => {
+          if (msg.type === 'rejected') {
+            showSimpleModal('rejectedTitle', 'roomFullMsg', msg.code === 'full' ? null : msg.msg);
+          } else if (msg.type === 'welcome' || msg.type === 'roster_update') {
+            if (msg.playerId) myId = msg.playerId;
+            renderGuestWaitModal(clean, msg.roster);
+          } else if (msg.type === 'state') {
+            renderView(msg.view);
+          } else if (msg.type === 'fx') {
+            playLocalFx(msg.fx);
+          } else if (msg.type === 'reload_modal') {
+            showReloadModal(msg.shells, msg.liveCount, msg.blankCount);
+          } else if (msg.type === 'close_modal') {
+            activeModalRenderer = null;
+            els.overlay.classList.remove('open');
+          } else if (msg.type === 'pvp_round_over') {
+            SFX.win();
+            if (msg.data) {
+              renderPvpRoundOverModal(msg.data, false);
+            } else {
+              activeModalRenderer = null;
+              els.modal.innerHTML = msg.html || '';
+              els.overlay.classList.add('open');
+            }
+          } else if (msg.type === 'taunt') {
+            if (msg.senderId !== myId) showTauntFor(msg.senderId, msg.text, msg.tauntId);
+          } else if (msg.type === 'host_left') {
+            disconnectAll();
+            showSimpleModal('hostLeftTitle', 'hostLeftSub');
+          }
+        });
+
+        guestConn.on('close', () => {
+          if (MODE === 'guest') showSimpleModal('dcTitle', 'dcSub');
+        });
+        guestConn.on('error', () => {
+          if (MODE === 'guest') showSimpleModal('dcErrTitle', 'dcErrSub');
+        });
+      });
+
+      peer.on('error', (err) => {
+        showSimpleModal('connFailed', 'dcErrSub', err.message || err.type);
+      });
+    }
+
+    function openLobby() {
+      runToken++;
+      disconnectAll();
+      G = null;
+      latestView = null;
+      MODE = 'solo';
+
+      activeModalRenderer = () => {
+        const curNickEl = document.getElementById('nick-input');
+        const curCodeEl = document.getElementById('join-code-input');
+        const keepNick = curNickEl ? curNickEl.value : myNickname;
+        const urlRoom = new URLSearchParams(location.search).get('room');
+        const keepCode = curCodeEl ? curCodeEl.value : ((urlRoom && /^\d{4}$/.test(urlRoom)) ? urlRoom : '');
+
+        els.modal.innerHTML = `
+          <h2>${L().lobbyTitle}</h2>
+          <p>${L().lobbySub}</p>
+          <div style="margin-bottom:14px;">
+            <input class="input-box" id="nick-input" maxlength="12" placeholder="${L().nickPlaceholder}" value="${keepNick.replace(/"/g, '&quot;')}" style="width:230px;" />
+          </div>
+          <div class="mode-grid">
+            <div class="mode-box">
+              <div>
+                <div style="font-size:32px;">🤖</div>
+                <div style="font-weight:900;font-size:18px;margin:4px 0;color:#f8f5ee;">${L().soloBoxTitle}</div>
+                <div style="font-size:12.5px;color:#b2bcc7;line-height:1.5;">${L().soloBoxDesc}</div>
+              </div>
+              <button class="p5-btn p5-yellow" id="solo-go" style="min-width:0;width:100%;padding:11px;" type="button">
+                <span>${L().soloGoBtn}</span>
+              </button>
+            </div>
+            <div class="mode-box pvp">
+              <div>
+                <div style="font-size:32px;">🌐</div>
+                <div style="font-weight:900;font-size:18px;margin:4px 0;color:#f5d284;">${L().pvpBoxTitle}</div>
+                <div style="font-size:12.5px;color:#b2bcc7;line-height:1.5;">${L().pvpBoxDesc}</div>
+              </div>
+              <button class="p5-btn p5-cyan" id="host-go" style="min-width:0;width:100%;padding:11px;" type="button">
+                <span>${L().hostGoBtn}</span>
+              </button>
+              <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+                <input class="input-box input-code" id="join-code-input" maxlength="4" placeholder="${L().codePlaceholder}" value="${keepCode.replace(/"/g, '&quot;')}" inputmode="numeric" />
+                <button class="p5-mini" id="join-go" style="background:linear-gradient(180deg,#e8b959,#b88224);color:#191003;border-color:rgba(254,243,199,0.5);padding:9px 14px;font-size:13.5px;font-weight:800;" type="button">${L().joinGoBtn}</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const nickEl = document.getElementById('nick-input');
+        const codeEl = document.getElementById('join-code-input');
+        document.getElementById('solo-go').onclick = () => { myNickname = nickEl.value.trim(); startSoloRun(); };
+        document.getElementById('host-go').onclick = () => createOnlineRoom(nickEl.value);
+        document.getElementById('join-go').onclick = () => joinOnlineRoom(codeEl.value, nickEl.value);
+        codeEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') joinOnlineRoom(e.target.value, nickEl.value);
+        });
+      };
+
+      els.overlay.classList.add('open');
+      applyStaticChrome();
+    }
+
+    // Wire Global Events
+    els.fireOppBtn.onclick = () => onClickFire(false);
+    els.fireSelfBtn.onclick = () => onClickFire(true);
+    els.menuTopBtn.onclick = () => { SFX.pop(); openLobby(); };
+    els.muteBtn.onclick = () => {
+      const m = SFX.toggleMute();
+      els.muteBtn.textContent = m ? L().sfxOff : L().sfxOn;
+    };
+    els.langBtn.onclick = () => {
+      LANG = LANG === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('crooked_roulette_lang', LANG); } catch (_) {}
+      SFX.pop(1.08);
+      applyStaticChrome();
+    };
+
+    document.querySelectorAll('.taunt-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const tauntId = btn.dataset.tauntId;
+        const text = L().taunts[tauntId].bubble;
+        showTauntFor(myId, text, tauntId);
+        if (MODE === 'host') broadcastMsg({ type: 'taunt', senderId: myId, text, tauntId });
+        else if (MODE === 'guest' && guestConn && guestConn.open) guestConn.send({ type: 'taunt', text, tauntId });
+      };
+    });
+
+    openLobby();
+  </script>
+</body>
+</html>

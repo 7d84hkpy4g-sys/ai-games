@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龍焰地下城：GPT vs DeepSeek</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-wrap">
+      <!-- TOP EXTERIOR HUD BAR (0px overlap with game canvas!) -->
+      <header id="hud-top-bar" class="ext-bar top-bar">
+        <div class="hud-left">
+          <div class="hero-badge">
+            <img id="hero-avatar" src="assets/dragon_avatar.png" alt="GPT" />
+            <span id="hud-level" class="level-pill">Lv.1</span>
+          </div>
+          <div class="bars-col">
+            <div class="hero-name-row">
+              <span class="hero-name-tag">GPT</span>
+              <span id="hud-score" class="score-chip">分數 0</span>
+              <span id="hud-timer" class="timer-chip">00:00</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">HP</span>
+              <div class="bar-track hp-track">
+                <div id="hud-hp-fill" class="bar-fill hp-fill" style="width:100%"></div>
+                <span id="hud-hp-text" class="bar-text">140 / 140</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">EXP</span>
+              <div class="bar-track xp-track">
+                <div id="hud-xp-fill" class="bar-fill xp-fill" style="width:0%"></div>
+                <span id="hud-xp-text" class="bar-text">0 / 45</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <!-- Wave Info (shown when Boss is not active) -->
+          <div id="wave-box" class="wave-box">
+            <div id="hud-wave" class="wave-title">第 1 波 / 共 5 波</div>
+            <div id="hud-wave-desc" class="wave-sub">骸骨甦醒</div>
+          </div>
+
+          <!-- DeepSeek Boss HP Bar (cleanly lives in top exterior bar — NEVER covers canvas!) -->
+          <div id="boss-hud" class="boss-hud hidden">
+            <div class="boss-portrait-wrap">
+              <img src="assets/boss_avatar.png" alt="DeepSeek" />
+            </div>
+            <div class="boss-bar-area">
+              <div class="boss-header">
+                <span id="boss-name-label" class="boss-name">DeepSeek</span>
+                <span id="boss-phase-badge" class="boss-phase">PHASE 1</span>
+              </div>
+              <div class="boss-hp-track">
+                <div id="boss-hp-delayed" class="boss-hp-delayed" style="width:100%"></div>
+                <div id="boss-hp-fill" class="boss-hp-fill" style="width:100%"></div>
+                <span id="boss-hp-text" class="boss-hp-text">2350 / 2350</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div id="hud-combo" class="combo-box hidden">
+            <span id="hud-combo-num">0</span>
+            <span class="combo-label">COMBO</span>
+          </div>
+          <div class="quick-btns">
+            <button id="btn-range" class="icon-btn active-toggle" title="顯示技能距離範圍">🎯</button>
+            <button id="btn-mute" class="icon-btn" title="切換靜音">🔊</button>
+            <button id="btn-keybinds-hud" class="icon-btn" title="按鍵設定">⌨️</button>
+            <button id="btn-pause" class="icon-btn" title="暫停 (ESC)">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- PURE 1280x720 UNOBSTRUCTED GAME CANVAS STAGE -->
+      <div id="canvas-container">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Loading Overlay -->
+        <div id="screen-loading" class="overlay">
+          <div class="panel loading-panel">
+            <div class="spinner"></div>
+            <h2>正在載入地下城素材…</h2>
+            <p id="loading-progress">0 / 17</p>
+          </div>
+        </div>
+
+        <!-- Title Screen -->
+        <div id="screen-title" class="overlay hidden">
+          <div class="title-card">
+            <div class="title-showcase">
+              <div class="showcase-hero">
+                <canvas id="title-hero-canvas" width="190" height="210"></canvas>
+                <div class="char-name-pill hero-pill">GPT</div>
+              </div>
+              <div class="title-center">
+                <div class="title-badge">2D-HD 地下城動作競技場</div>
+                <h1 class="game-title">龍焰地下城</h1>
+                <div class="game-subtitle">～ GPT vs DeepSeek 的飯碗逆襲 ～</div>
+                <p class="title-desc">
+                  操控白髮龍娘 <strong>GPT</strong> 施展超大範圍紫焰尾鞭、金龍衝刺與赤炎龍息，撿取場上發光寶珠即時升級技能，突破 5 波骷髏大軍迎戰 <strong>DeepSeek</strong>！
+                </p>
+
+                <div class="difficulty-row">
+                  <button class="diff-btn active" data-diff="normal">
+                    <strong>普通冒險</strong>
+                    <span>推薦初次挑戰</span>
+                  </button>
+                  <button class="diff-btn" data-diff="hard">
+                    <strong>深淵困難</strong>
+                    <span>高攻速＋雙倍分數</span>
+                  </button>
+                </div>
+
+                <div class="title-actions">
+                  <button id="btn-start" class="btn-primary">開始冒險</button>
+                  <button id="btn-open-keybinds" class="btn-secondary">⌨️ 自訂按鍵</button>
+                  <button id="btn-open-audio" class="btn-secondary">🎵 音樂音效</button>
+                </div>
+
+                <div id="title-record" class="record-bar">
+                  最高分數：<strong id="rec-score">0</strong>　｜　最佳通關：<strong id="rec-clear">尚未通關</strong>
+                </div>
+              </div>
+              <div class="showcase-boss">
+                <img src="assets/boss_idle.png" alt="DeepSeek" class="floating-boss-img" />
+                <img src="assets/rice_bowl.png" alt="鯨魚米飯碗" class="floating-bowl-img" />
+                <div class="char-name-pill boss-pill">DeepSeek</div>
+              </div>
+            </div>
+            <div class="title-controls-hint" id="title-controls-hint">
+              移動：WASD / 方向鍵 ｜ 奔跑：Shift ｜ 紫焰尾鞭：J ｜ 衝刺撞擊：Space ｜ 龍息噴火：K
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Modal -->
+        <div id="screen-pause" class="overlay hidden">
+          <div class="panel pause-panel">
+            <h2>遊戲暫停</h2>
+            <div id="pause-stats" class="stats-grid"></div>
+            <div class="modal-btn-col">
+              <button id="btn-resume" class="btn-primary">繼續戰鬥</button>
+              <button id="btn-pause-keybinds" class="btn-secondary">⌨️ 自訂按鍵設定</button>
+              <button id="btn-pause-audio" class="btn-secondary">🎵 音量設定</button>
+              <button id="btn-restart-pause" class="btn-secondary">🔄 重新開始本局</button>
+              <button id="btn-quit-title" class="btn-danger">返回主選單</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keybinds Customization Modal -->
+        <div id="screen-keybinds" class="overlay hidden">
+          <div class="panel keybind-panel">
+            <h2>⌨️ 自訂按鍵設定</h2>
+            <p class="panel-sub">點擊任一動作欄位後，按下想設定的鍵盤按鍵或滑鼠左右鍵（按 ESC 取消監聽）。</p>
+            <div id="keybind-list" class="keybind-list"></div>
+            <div id="keybind-msg" class="keybind-msg">設定會自動儲存於本機瀏覽器。</div>
+            <div class="modal-btn-row">
+              <button id="btn-keybind-reset" class="btn-secondary">恢復預設按鍵</button>
+              <button id="btn-keybind-close" class="btn-primary">完成並返回</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Settings Modal -->
+        <div id="screen-audio" class="overlay hidden">
+          <div class="panel audio-panel">
+            <h2>🎵 音樂與音效設定</h2>
+            <div class="audio-row">
+              <label for="slider-bgm">冒險背景音樂（BGM）</label>
+              <input id="slider-bgm" type="range" min="0" max="100" value="45" />
+              <span id="val-bgm">45%</span>
+            </div>
+            <div class="audio-row">
+              <label for="slider-sfx">戰鬥與技能音效（SFX）</label>
+              <input id="slider-sfx" type="range" min="0" max="100" value="70" />
+              <span id="val-sfx">70%</span>
+            </div>
+            <div class="audio-toggle-row">
+              <label><input id="chk-mute" type="checkbox" /> 全部靜音</label>
+            </div>
+            <div class="modal-btn-row">
+              <button id="btn-audio-test" class="btn-secondary">試聽音效</button>
+              <button id="btn-audio-close" class="btn-primary">確認返回</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory / Endless Choice Modal -->
+        <div id="screen-victory" class="overlay hidden">
+          <div class="panel result-panel victory-panel">
+            <div class="result-badge">DUNGEON CLEARED!</div>
+            <h2>🎉 擊敗 DeepSeek！地下城通關！</h2>
+            <p class="panel-sub">GPT 成功守住了晚餐（與地下城的和平）！</p>
+            <div id="victory-stats" class="stats-grid"></div>
+            <div class="modal-btn-row">
+              <button id="btn-endless" class="btn-gold">🔥 繼續挑戰無盡模式</button>
+              <button id="btn-victory-restart" class="btn-primary">再玩一局</button>
+              <button id="btn-victory-title" class="btn-secondary">回主選單</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div id="screen-gameover" class="overlay hidden">
+          <div class="panel result-panel gameover-panel">
+            <div class="result-badge danger">DEFEATED</div>
+            <h2 id="gameover-title">GPT 倒下了…</h2>
+            <p id="gameover-sub" class="panel-sub">被洶湧的骸骨與 DeepSeek 的米飯碗壓倒了！</p>
+            <div id="gameover-stats" class="stats-grid"></div>
+            <div class="modal-btn-row">
+              <button id="btn-gameover-restart" class="btn-primary">立即重戰</button>
+              <button id="btn-gameover-title" class="btn-secondary">返回主選單</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM EXTERIOR SKILL & STATUS BAR (0px overlap with game canvas!) -->
+      <footer id="hud-bottom-bar" class="ext-bar bottom-bar">
+        <div class="bottom-hint">
+          <span class="pill-tip">🟣 撿寶珠即時升級技能</span>
+          <span id="banner-toast" class="banner-toast hidden"></span>
+        </div>
+        <div class="skill-strip">
+          <div class="skill-slot" id="slot-tail">
+            <div class="skill-icon">🟣</div>
+            <div class="skill-cd-mask" id="cd-tail"></div>
+            <div class="skill-cd-num" id="cd-tail-num"></div>
+            <div class="skill-name">尾鞭 Lv.1</div>
+            <div class="skill-key" id="key-tail">J</div>
+          </div>
+          <div class="skill-slot" id="slot-dash">
+            <div class="skill-icon">⚡</div>
+            <div class="skill-cd-mask" id="cd-dash"></div>
+            <div class="skill-cd-num" id="cd-dash-num"></div>
+            <div class="skill-name">衝刺 Lv.1</div>
+            <div class="skill-key" id="key-dash">Space</div>
+          </div>
+          <div class="skill-slot" id="slot-fire">
+            <div class="skill-icon">🔥</div>
+            <div class="skill-cd-mask" id="cd-fire"></div>
+            <div class="skill-cd-num" id="cd-fire-num"></div>
+            <div class="skill-name">龍息 Lv.1</div>
+            <div class="skill-key" id="key-fire">K</div>
+          </div>
+          <div class="skill-slot skill-slot-run" id="slot-run">
+            <div class="skill-icon">💨</div>
+            <div class="skill-name">疾風奔跑</div>
+            <div class="skill-key" id="key-run">Shift</div>
+          </div>
+        </div>
+        <div class="bottom-legend">
+          <span class="leg leg-p">🟣 尾鞭範圍</span>
+          <span class="leg leg-g">⚡ 衝刺距離</span>
+          <span class="leg leg-o">🔥 龍息射程</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/assets.js"></script>
+  <script src="js/keybinds.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
