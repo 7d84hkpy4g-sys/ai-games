@@ -5,10 +5,10 @@
 
 **[🏰 進入冒險者公會布告欄大廳（線上直玩）](https://7d84hkpy4g-sys.github.io/ai-games/)**
 
-`📜 現行委託：4 件` &nbsp;·&nbsp; `🌐 免下載即開即玩` &nbsp;·&nbsp; `⚡ GitHub Pages`
+`📜 現行委託：5 件` &nbsp;·&nbsp; `🌐 免下載即開即玩` &nbsp;·&nbsp; `⚡ GitHub Pages`
 
-> *「推開吱呀作響的木門，告示板上釘著四張散發不祥氣息的羊皮紙——*
-> *幫龍娘守住白飯、在暗巷拿起霰彈槍、躍入深海把鯊魚彈飛，或是逃離十個『昨天的自己』！」*
+> *「推開吱呀作響的木門，告示板上釘著五張散發不祥氣息的羊皮紙——*
+> *幫龍娘守住白飯、在暗巷拿起霰彈槍、幫河豚把鯊魚彈飛、逃離十個昨天的自己，或乘孤舟揮桿拔刀斬破深海神鯨！」*
 >
 > *Welcome, traveler. Pick a quest below and jump straight in — no downloads required.*
 
@@ -88,6 +88,23 @@
       </div>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <div align="center">
+        <h3>🎣 &nbsp; ⚔️ &nbsp; 🐋</h3>
+        <h3>⛩️ 委託 #05｜深海一桿：拋天狂斬</h3>
+        <sub><b>Sunset Cast — Ukiyo-e Deep Sea Iaido Fishing</b></sub><br/><br/>
+        <code>⛩️ 浮世繪居合</code> <code>🌊 5 大海域 950m</code> <code>🐋 25 種圖鑑＋5 位霸主</code> <code>⚡ 奧義・斷海一閃</code>
+      </div>
+      <br/>
+      和風浮世繪釣魚狂斬動作！<b>下潛閃魚 ➔ 上拉滿網 ➔ 拋向夕陽天空拔刀狂斬成小判金</b>。一路升級妖刀村正與天叢雲、挑戰 3 種動態海域奇象，直闖 950m 失落龍宮斬破<b>深淵黃金神鯨王</b>！
+      <br/><br/>
+      <div align="center">
+        <a href="https://7d84hkpy4g-sys.github.io/ai-games/fishing/"><b>🚪 乘舟出海（直接開玩）</b></a> &nbsp;｜&nbsp;
+        <a href="./fishing/README.md">📖 查看居合漁師卷軸</a>
+      </div>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -100,9 +117,10 @@
 | **#02** | [**黑心輪盤：違法對決**](./Roguelike/README.md) | Roguelite 賭局 · 1–4P | 7 種缺德道具、10 張違法規則卡、免伺服器連線亂鬥 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/Roguelike/) |
 | **#03** | [**別吞我！：河豚反擊戰**](./puff/README.md) | 深海反射動作 · 1P | 單指拖放爆刺彈飛鯊魚、貼身絕殺連撞、4 種變身神技 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/puff/) |
 | **#04** | [**昨天的我想殺我（ECHO）**](./snake/README.md) | 時空迴圈生存 · 1P | 15 秒收集能量、最多 9 個過去分身重播追殺、無敵衝刺 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/snake/) |
+| **#05** | [**深海一桿：拋天狂斬**](./fishing/README.md) | 浮世繪釣魚斬擊 · 1P | 下潛滿網＋拋天居合連斬、5 大海域霸主、25 種圖鑑稱號 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/fishing/) |
 
 ---
 
 <div align="center">
-<sub>⚔️ 祝你好運，冒險者——願你守住白飯、開出空包、貼身爆刺，別被昨天的自己撞到！</sub>
+<sub>⚔️ 祝你好運，冒險者——願你守住白飯、開出空包、貼身爆刺、甩開昨天，再一刀斷海斬破神鯨！</sub>
 </div>
