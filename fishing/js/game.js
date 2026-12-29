@@ -201,7 +201,9 @@ window.SunsetCastGame = (() => {
       pointer.speed = Math.hypot(cx - pointer.prevX, cy - pointer.prevY);
     };
 
+    canvas.addEventListener('dragstart', (e) => e.preventDefault());
     canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       AUDIO.ensure();
       setPtr(e.clientX, e.clientY);
       pointer.down = true;
@@ -932,7 +934,7 @@ window.SunsetCastGame = (() => {
   // ===== 主更新迴圈 =====
   function loop(ts) {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
     lastTs = ts;
 
     if (iaidoFreeze > 0) {
@@ -1336,8 +1338,11 @@ window.SunsetCastGame = (() => {
   // ===== 渲染 =====
   function render() {
     resize();
-    // 先重置矩陣清除整個實體緩衝區，再強制套用精準比例，徹底杜絕任何 DPI／縮放殘影或右側留白！
+    // 先重置矩陣與所有繪圖狀態、清除整個實體緩衝區，徹底杜絕 DPI／GPU 殘影或素色閃屏
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.setLineDash([]);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(canvas.width / vw, 0, 0, canvas.height / vh, 0, 0);
 
@@ -1350,11 +1355,19 @@ window.SunsetCastGame = (() => {
     const boatX = vw * 0.5;
     const tension = phase === 'reeling' ? Math.min(1, 0.25 + hookedFish.length * 0.04) : (phase === 'diving' ? 0.2 : 0);
     const title = getCurrentTitle();
-    const { rodTipX, rodTipY } = ART.drawSkyAndBoat(ctx, vw, surfaceY, time, boatX, tension, phase, {
-      activeEvent,
-      boatTier: title.boatTier,
-      bladeLv: save.upgrades.blade || 0,
-    });
+
+    // 視窗已深入海底時自動跳過天空與船體繪製（避免離屏超大座標導致 GPU 異常），僅保留竿尖座標
+    let rodTipX = boatX + 56;
+    let rodTipY = surfaceY - 68 + tension * 32;
+    if (cameraY < surfaceY + 260) {
+      const tip = ART.drawSkyAndBoat(ctx, vw, surfaceY, time, boatX, tension, phase, {
+        activeEvent,
+        boatTier: title.boatTier,
+        bladeLv: save.upgrades.blade || 0,
+      });
+      rodTipX = tip.rodTipX;
+      rodTipY = tip.rodTipY;
+    }
 
     // 分層浮世繪海洋與 5 大視差剪影
     renderOceanLayers();
@@ -1416,13 +1429,21 @@ window.SunsetCastGame = (() => {
       }
     }
 
-    // 釣線、魚鉤與上鉤魚群
+    // 釣線、魚鉤與上鉤魚群（將超長釣線起點裁切至鏡頭上緣附近，杜絕萬像素級貝茲曲線在快速甩動時造成 GPU 渲染異常！）
     if (phase !== 'sky') {
-      ctx.strokeStyle = 'rgba(247, 236, 213, 0.85)';
-      ctx.lineWidth = 2;
+      let lx0 = rodTipX;
+      let ly0 = rodTipY;
+      const clipTopY = cameraY - 80;
+      if (ly0 < clipTopY && hook.y > ly0 + 1) {
+        const ratio = (clipTopY - ly0) / (hook.y - ly0);
+        lx0 = rodTipX + (hook.x - rodTipX) * ratio;
+        ly0 = clipTopY;
+      }
+      ctx.strokeStyle = 'rgba(247, 236, 213, 0.88)';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(rodTipX, rodTipY);
-      ctx.quadraticCurveTo((rodTipX + hook.x) * 0.5, (rodTipY + hook.y) * 0.5 + 16, hook.x, hook.y);
+      ctx.moveTo(lx0, ly0);
+      ctx.quadraticCurveTo((lx0 + hook.x) * 0.5, (ly0 + hook.y) * 0.5 + 14, hook.x, hook.y);
       ctx.stroke();
 
       if (phase === 'reeling') {
@@ -1451,8 +1472,10 @@ window.SunsetCastGame = (() => {
       }
     }
 
-    // 浮世繪大浪表層
-    ART.drawUkiyoeWaves(ctx, vw, surfaceY, time);
+    // 浮世繪大浪表層（僅在海面可見時繪製）
+    if (cameraY < surfaceY + 120) {
+      ART.drawUkiyoeWaves(ctx, vw, surfaceY, time);
+    }
 
     // 空中酒壺奇物
     for (const sp of skyPickups) {
@@ -1594,15 +1617,20 @@ window.SunsetCastGame = (() => {
         ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
       }
-      // 內層金箔閃芒
+      // 內層金箔閃芒（純雙層向量描邊取代每段 shadowBlur，高頻揮刀極致流暢零掉幀！）
       for (let i = 1; i < slashTrail.length; i++) {
         const p0 = slashTrail[i - 1];
         const p1 = slashTrail[i];
         const a = Math.max(0, p1.life / 0.19);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${a * 0.42})`;
+        ctx.lineWidth = (goldTier ? 16 : 12) * a;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+
         ctx.strokeStyle = goldTier ? `rgba(254, 240, 138, ${a})` : `rgba(255, 249, 232, ${a})`;
-        ctx.shadowColor = '#fbbf24';
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = (goldTier ? 8.5 : 6) * a;
+        ctx.lineWidth = (goldTier ? 7.5 : 5.5) * a;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
@@ -1658,9 +1686,11 @@ window.SunsetCastGame = (() => {
     const viewBot = cameraY + vh + 60;
     if (viewBot < surfaceY) return;
 
-    for (const b of DATA.BIOMES) {
+    for (let idx = 0; idx < DATA.BIOMES.length; idx++) {
+      const b = DATA.BIOMES[idx];
       const y0 = surfaceY + b.minDepth * PX_PER_METER;
-      const y1 = surfaceY + b.maxDepth * PX_PER_METER;
+      const isLast = idx === DATA.BIOMES.length - 1;
+      const y1 = surfaceY + b.maxDepth * PX_PER_METER + (isLast ? vh + 600 : 0);
       if (y1 < viewTop || y0 > viewBot) continue;
 
       const grad = ctx.createLinearGradient(0, y0, 0, y1);
@@ -1668,6 +1698,24 @@ window.SunsetCastGame = (() => {
       grad.addColorStop(1, b.bottomColor);
       ctx.fillStyle = grad;
       ctx.fillRect(0, y0, vw, y1 - y0 + 2);
+
+      // 深海浮游微塵點綴（確保全速下潛時每一屏都有層次感，絕不單調素色）
+      ctx.fillStyle = b.accent;
+      ctx.globalAlpha = 0.18;
+      const startBand = Math.max(Math.floor(y0 / 120), Math.floor(viewTop / 120));
+      const endBand = Math.min(Math.ceil(y1 / 120), Math.ceil(viewBot / 120));
+      for (let band = startBand; band <= endBand; band++) {
+        for (let k = 0; k < 4; k++) {
+          const px = ((band * 197 + k * 311) % Math.max(200, vw));
+          const py = band * 120 + ((k * 37) % 100) + Math.sin(time * 1.5 + band + k) * 8;
+          if (py >= y0 && py <= y1) {
+            ctx.beginPath();
+            ctx.arc(px, py, 1.8 + (k % 2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
 
       // 繪製該海域專屬浮世繪視差背景剪影（海草/沉沒鳥居/和船殘骸/熔岩山壁/龍宮）
       ART.drawBiomeScenery(ctx, b, y0, y1, vw, time);

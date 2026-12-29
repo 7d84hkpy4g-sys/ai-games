@@ -329,7 +329,8 @@ window.FishingArt = (() => {
         ctx.fillStyle = bodyCol;
         ctx.strokeStyle = INK;
         ctx.lineWidth = 2.2;
-        ctx.globalAlpha = 0.9;
+        ctx.save();
+        ctx.globalAlpha *= 0.9;
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.88, Math.PI, 0);
         ctx.quadraticCurveTo(r * 0.88, r * 0.28, 0, r * 0.16);
@@ -337,7 +338,7 @@ window.FishingArt = (() => {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        ctx.globalAlpha = 1;
+        ctx.restore();
         drawEyes(ctx, r * 0.24, -r * 0.22, r * 0.19, mood);
         drawEyes(ctx, -r * 0.24, -r * 0.22, r * 0.19, mood);
         break;
@@ -471,13 +472,15 @@ window.FishingArt = (() => {
         ctx.moveTo(r * 0.2, -r * 0.66);
         ctx.quadraticCurveTo(r * 0.98, -r * 1.32, r * 1.18, -r * 0.52);
         ctx.stroke();
+        // 柔和發光燈籠光暈（取代耗效能的 shadowBlur，避免大量魚群時 GPU 掉幀或閃素色）
+        ctx.fillStyle = isBoss ? 'rgba(56, 189, 248, 0.35)' : 'rgba(254, 240, 138, 0.35)';
+        ctx.beginPath();
+        ctx.arc(r * 1.18, -r * 0.46, isBoss ? 16 : 12, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = isBoss ? '#38bdf8' : '#fef08a';
-        ctx.shadowColor = isBoss ? '#38bdf8' : '#fef08a';
-        ctx.shadowBlur = 16;
         ctx.beginPath();
         ctx.arc(r * 1.18, -r * 0.46, isBoss ? 8 : 5.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = INK;
         // 鋸齒白牙
         ctx.fillStyle = CREAM;
@@ -1176,29 +1179,32 @@ window.FishingArt = (() => {
       ctx.lineTo(vw - 68, y0 + 740);
       ctx.stroke();
     } else if (biome.scenery === 'palace') {
-      // 失落龍宮：海底龍宮城樓剪影與金色神光微塵
-      ctx.save();
-      ctx.translate(vw * 0.5, y0 + 1450);
-      ctx.fillStyle = 'rgba(254, 240, 138, 0.08)';
-      ctx.beginPath();
-      ctx.arc(0, -40, 260, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(18, 12, 30, 0.68)';
-      // 龍宮屋簷三層
-      for (let tier = 0; tier < 3; tier++) {
-        const w = 220 - tier * 48;
-        const ty = -tier * 58;
+      // 失落龍宮：海底龍宮城樓剪影與金色神光微塵（分佈在深淵多個深度）
+      for (const offset of [950, 2600, 4400]) {
+        const py = y0 + offset;
+        if (py > y1) continue;
+        ctx.save();
+        ctx.translate(vw * (offset === 2600 ? 0.28 : (offset === 4400 ? 0.72 : 0.5)), py);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.08)';
         ctx.beginPath();
-        ctx.moveTo(-w * 0.62, ty);
-        ctx.quadraticCurveTo(0, ty - 28, w * 0.62, ty);
-        ctx.lineTo(w * 0.48, ty + 16);
-        ctx.lineTo(-w * 0.48, ty + 16);
-        ctx.closePath();
+        ctx.arc(0, -40, 240, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(-w * 0.36, ty + 16, w * 0.72, 42);
+
+        ctx.fillStyle = 'rgba(18, 12, 30, 0.68)';
+        for (let tier = 0; tier < 3; tier++) {
+          const w = 220 - tier * 48;
+          const ty = -tier * 58;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.62, ty);
+          ctx.quadraticCurveTo(0, ty - 28, w * 0.62, ty);
+          ctx.lineTo(w * 0.48, ty + 16);
+          ctx.lineTo(-w * 0.48, ty + 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(-w * 0.36, ty + 16, w * 0.72, 42);
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
     ctx.restore();
   }
