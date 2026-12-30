@@ -26,6 +26,7 @@ window.DungeonEngine = (() => {
   }
 
   function createState(mapIndex = 0) {
+    if (state) persistRecord(false);
     const mapDef = DATA.MAPS[mapIndex] || DATA.MAPS[0];
     const parsed = DATA.parseMap(mapDef);
 
@@ -383,6 +384,7 @@ window.DungeonEngine = (() => {
     state.wave += 1;
     state.waveActive = true;
     state.autoWaveTimer = 0;
+    persistRecord(false);
     const spec = DATA.getWaveSpec(state.wave);
     state.waveTitle = spec.title;
     state.activeMutator = spec.mutator || null;
@@ -540,7 +542,7 @@ window.DungeonEngine = (() => {
       if (trap.id === 'keg') trap.exploded = false;
     }
 
-    if (state.wave === 10 && !state.victoryShown) {
+    if (state.wave >= 10 && !state.victoryShown) {
       state.victoryShown = true;
       showToast(`守住全部十波！通關賞金 +${waveClearGold} 金（6 秒後進入無盡模式）`);
     } else {
