@@ -126,52 +126,6 @@
       border-color: #e2b866;
     }
 
-    /* Bottom Wooden Desk Flip Hint & Page Controls (Never blocked by page curl!) */
-    .desk-bottom-nav {
-      position: absolute;
-      bottom: 2.2%;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(18, 10, 6, 0.78);
-      border: 1px solid rgba(182, 134, 72, 0.42);
-      border-radius: 4px;
-      padding: 4px 12px;
-      color: #e2c99e;
-      font-size: clamp(10px, 0.85vw, 12px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
-    }
-
-    .desk-nav-btn {
-      background: none;
-      border: 1px solid rgba(196, 148, 84, 0.48);
-      border-radius: 3px;
-      color: #f4d69e;
-      padding: 2px 9px;
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .desk-nav-btn:hover:not(:disabled) {
-      background: rgba(182, 134, 72, 0.24);
-      border-color: #f4d69e;
-    }
-
-    .desk-nav-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
-    }
-
-    .desk-hint {
-      color: #bba381;
-      font-size: clamp(9.5px, 0.78vw, 11px);
-    }
-
     /* ============================================================
        DIEGETIC BOOK-EDGE CLOTH INDEX TABS (Scrollable for 6..30+ games!)
        ============================================================ */
@@ -557,13 +511,13 @@
       pointer-events: none;
     }
 
-    /* Corner Curl Hint inside page bottom margin */
+    /* Minimal antique page number in bottom margin */
     .page-foot-note {
-      font-size: clamp(9px, 0.78vw, 11px);
-      color: rgba(76, 46, 22, 0.7);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: clamp(9.5px, 0.8vw, 11.5px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: rgba(76, 46, 22, 0.62);
+      text-align: center;
       padding-top: 2px;
       pointer-events: none;
     }
@@ -599,12 +553,11 @@
         border: 4px solid #59341d;
         padding: 12px;
       }
-      .desk-meta-left, .desk-meta-right, .desk-bottom-nav {
+      .desk-meta-left, .desk-meta-right {
         position: static;
         transform: none;
         margin-bottom: 8px;
       }
-      .desk-bottom-nav { justify-content: center; margin-top: 10px; margin-bottom: 0; }
       .ribbon-index-wrap { position: static; width: 100%; height: auto; margin-bottom: 10px; }
       .ribbon-scroll-btn { display: none !important; }
       .ribbon-index { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding: 2px 0 6px; gap: 6px; }
@@ -652,14 +605,6 @@
       <!-- StPageFlip Interactive Soft-Paper Book -->
       <div class="flipbook-mount">
         <div id="flipbook"></div>
-      </div>
-
-      <!-- Bottom Wooden Desk Flip Bar -->
-      <div class="desk-bottom-nav">
-        <button type="button" class="desk-nav-btn" id="btn-prev">◀ 上一頁</button>
-        <span id="spread-num">1 / 2 跨頁</span>
-        <span class="desk-hint">（可拖曳書角撕翻或按 ← / →）</span>
-        <button type="button" class="desk-nav-btn" id="btn-next">下一頁 ▶</button>
       </div>
     </div>
   </div>
@@ -954,9 +899,6 @@
     const indexCountEl = document.getElementById('index-count');
     const btnRibUp = document.getElementById('btn-rib-up');
     const btnRibDown = document.getElementById('btn-rib-down');
-    const spreadNum = document.getElementById('spread-num');
-    const btnPrev = document.getElementById('btn-prev');
-    const btnNext = document.getElementById('btn-next');
     const portalCurtain = document.getElementById('portal-curtain');
     const portalKicker = document.getElementById('portal-kicker');
     const portalName = document.getElementById('portal-name');
@@ -1146,10 +1088,7 @@
               ${buildFlyerHtml(QUESTS[q1Idx], q1Idx, prog, q1Idx + 1)}
               ${buildFlyerHtml(QUESTS[q2Idx], q2Idx, prog, q2Idx + 1)}
             </div>
-            <div class="page-foot-note">
-              <span>${isLeft ? '◀ 拖曳左下角翻回前頁' : '拖曳右下角翻向後頁 ▶'}</span>
-              <span>P.${leafIdx + 1}</span>
-            </div>
+            <div class="page-foot-note">— ${leafIdx + 1} —</div>
           </div>`;
         flipbookEl.appendChild(pageDiv);
       }
@@ -1244,21 +1183,6 @@
       spotlightTimer = setTimeout(() => slot.classList.remove('spotlit'), 950);
     }
 
-    function updateNavBar() {
-      if (!pageFlip) return;
-      const isPortrait = pageFlip.getOrientation() === 'portrait';
-      if (isPortrait) {
-        spreadNum.textContent = `第 ${currentLeaf + 1} / ${TOTAL_LEAVES} 頁`;
-        btnPrev.disabled = currentLeaf <= 0;
-        btnNext.disabled = currentLeaf >= TOTAL_LEAVES - 1;
-      } else {
-        const sp = Math.floor(currentLeaf / 2);
-        spreadNum.textContent = `${sp + 1} / ${TOTAL_SPREADS} 跨頁`;
-        btnPrev.disabled = sp <= 0;
-        btnNext.disabled = sp >= TOTAL_SPREADS - 1;
-      }
-    }
-
     // ==================== ZOOM-IN + FADE-IN GAME ENTRY ====================
     function enterWithZoom(el) {
       if (isTransitioning) return;
@@ -1332,7 +1256,6 @@
         currentLeaf = e.data;
         try { sessionStorage.setItem('guild_book_leaf', String(currentLeaf)); } catch (_) {}
         BookSFX.flip();
-        updateNavBar();
         renderRibbonIndex(readProgress());
         if (pendingSpotlight) {
           const targetId = pendingSpotlight;
@@ -1342,22 +1265,13 @@
       });
 
       pageFlip.on('changeOrientation', () => {
-        updateNavBar();
         renderRibbonIndex(readProgress());
       });
 
       pageFlip.on('init', () => {
-        updateNavBar();
         renderRibbonIndex(readProgress());
       });
     })();
-
-    btnPrev.addEventListener('click', () => {
-      if (pageFlip && !isTransitioning) pageFlip.flipPrev('bottom');
-    });
-    btnNext.addEventListener('click', () => {
-      if (pageFlip && !isTransitioning) pageFlip.flipNext('bottom');
-    });
 
     window.addEventListener('keydown', (e) => {
       if (!pageFlip || isTransitioning) return;
