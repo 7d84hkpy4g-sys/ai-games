@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>迷宮陷阱師：深淵工坊 | ABYSS ARCHITECT</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 全版滿屏地牢畫布（極致滿版浮動膠囊佈局！） -->
+  <div class="stage-wrap">
+    <canvas id="dungeonCanvas"></canvas>
+
+    <!-- 左上浮動木質膠囊：金幣、核心、地牢切換、迷宮長度 -->
+    <div class="corner-pill top-left wood-pill">
+      <div class="stat-chip gold-chip" title="工坊金幣">
+        <span class="chip-dot gold"></span>
+        <b id="uiGold">230</b>
+      </div>
+      <div class="stat-chip hp-chip" title="地牢核心耐久">
+        <span class="chip-dot crimson"></span>
+        <b id="uiHp">20</b>
+      </div>
+      <span class="pill-sep"></span>
+      <select id="mapSelect" class="wood-select" title="切換地牢"></select>
+      <div class="stat-mini" title="目前敵軍行進路線長度">路長 <b id="uiPathLen">18</b></div>
+      <div class="stat-mini" title="深淵墜殺數">墜殺 <b id="uiPitKills">0</b></div>
+    </div>
+
+    <!-- 右上浮動木質膠囊：自動開波倒數／波次狀態、暫停鍵、倍速、圖鑑、重開、音效 -->
+    <div class="corner-pill top-right wood-pill">
+      <button id="btnWavePill" class="wave-pill-btn" title="點擊可提前召喚下一波領獎金！">
+        <span id="uiWaveLabel">第 0 波</span>
+        <b id="uiWaveTimer">6s</b>
+      </button>
+      <button id="btnPause" class="wood-btn accent" title="暫停／繼續（空白鍵）">暫停</button>
+      <button id="btnSpeed" class="wood-btn" title="切換戰鬥倍速">1x</button>
+      <button id="btnBestiary" class="wood-btn" title="怪物弱點圖鑑">圖鑑</button>
+      <button id="btnRestart" class="wood-btn" title="重置目前地牢">重塑</button>
+      <button id="btnMute" class="wood-btn" title="音效開關">音</button>
+    </div>
+
+    <!-- 暫停中提示徽章（完全不擋操作，隨時可改迷宮！） -->
+    <div id="pauseBadge" class="pause-badge hidden">已暫停・可自由建造迷宮與升級機關（空白鍵繼續）</div>
+
+    <!-- 無盡突變詞綴徽章（第 11 波起顯示） -->
+    <div id="mutatorBadge" class="mutator-badge hidden"></div>
+
+    <!-- 浮動簡短提示條 -->
+    <div id="toastBar" class="toast-bar hidden"></div>
+
+    <!-- Boss 登場手繪卡通大立繪框 -->
+    <div id="bossBanner" class="boss-banner hidden">
+      <div class="boss-frame">
+        <img id="bossPortraitImg" src="assets/sprites/ogre_portrait.jpg" alt="攻城巨魔首領" />
+      </div>
+      <div class="boss-meta">
+        <div class="boss-tag">BOSS APPROACHING</div>
+        <div id="bossBannerName" class="boss-name">攻城巨魔首領</div>
+        <div id="bossBannerSub" class="boss-sub">體重驚人，用強化彈簧、滾石或炸藥桶掀進深淵！</div>
+      </div>
+    </div>
+
+    <!-- 底部浮動區：上方超薄機關操作橫條（B 版）＋ 下方 7 格懸浮木質機關列 -->
+    <div class="bottom-float">
+      <!-- B 版超薄操作橫條：點地圖已蓋機關才滑出，地圖 100% 零遮擋！ -->
+      <div id="actionStrip" class="action-strip wood-pill hidden">
+        <div class="strip-info">
+          <b id="insName">彈簧彈射板</b>
+          <span id="insLv" class="strip-lv">Lv.1/3</span>
+          <span id="insKills" class="strip-kills">戰果 0</span>
+        </div>
+        <div class="strip-btns">
+          <button id="btnInsUpgrade" class="strip-btn green">升級 [U]</button>
+          <button id="btnInsRotate" class="strip-btn blue">轉向 [R]</button>
+          <button id="btnInsSell" class="strip-btn red">拆除 [X]</button>
+          <button id="btnInsClose" class="strip-btn ghost">×</button>
+        </div>
+      </div>
+
+      <!-- 懸浮木質機關列 -->
+      <div class="dock-wrap wood-pill">
+        <div id="toolDock" class="tool-dock"></div>
+        <div class="dock-dir" title="按 R 或右鍵旋轉朝向">
+          <span>朝向</span>
+          <b id="uiDir">下</b>
+          <span class="dir-key">[R]</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 怪物弱點圖鑑彈窗 -->
+    <div id="bestiaryModal" class="modal-backdrop hidden">
+      <div class="wood-modal">
+        <div class="modal-head">
+          <div>
+            <h2>深淵怪物圖鑑</h2>
+            <p>善用深淵秒殺對付重甲鐵衛、滾石與強化彈簧對付巨魔首領！</p>
+          </div>
+          <button id="btnCloseBestiary" class="wood-btn">關閉</button>
+        </div>
+        <div id="bestiaryGrid" class="bestiary-grid"></div>
+      </div>
+    </div>
+
+    <!-- 核心失守結算覆層 -->
+    <div id="gameOverModal" class="modal-backdrop hidden">
+      <div class="wood-modal compact">
+        <div class="end-tag">CORE BREACHED</div>
+        <h2>地牢核心失守</h2>
+        <p id="endStatsText">抵禦至第 5 波・總擊殺 42 名・深淵墜殺 28 名</p>
+        <button id="btnEndRetry" class="wood-btn accent big">重新構築迷宮</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/maps.js"></script>
+  <script src="js/pathfinding.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/monsters_art.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

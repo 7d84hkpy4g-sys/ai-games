@@ -1,0 +1,618 @@
+/* 迷宮陷阱師：深淵工坊 2.0 — 明亮卡通奇幻 × 溫潤橡木黃銅極致滿版浮動膠囊 UI */
+:root {
+  --wood-top: #9d6839;
+  --wood-mid: #7d4e27;
+  --wood-dark: #523117;
+  --wood-ink: #2a180b;
+  --gold-hi: #fde047;
+  --gold: #f59e0b;
+  --cream: #fff7e6;
+  --muted: #f5d8b2;
+  --green: #22c55e;
+  --blue: #38bdf8;
+  --red: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #30251e;
+  color: var(--cream);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.stage-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #46372d 0%, #261d17 100%);
+}
+
+#dungeonCanvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+}
+
+/* 共用溫潤卡通橡木黃銅浮動膠囊 */
+.wood-pill {
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 55%, var(--wood-dark) 100%);
+  border: 2.5px solid var(--wood-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 185, 0.38),
+    inset 0 -3px 0 rgba(42, 24, 11, 0.45),
+    0 8px 22px rgba(15, 10, 6, 0.52);
+  border-radius: 14px;
+}
+
+/* 角落浮動膠囊 */
+.corner-pill {
+  position: fixed;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  z-index: 15;
+}
+
+.top-left { left: 14px; }
+.top-right { right: 14px; }
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: rgba(34, 19, 9, 0.55);
+  border: 1.5px solid rgba(42, 24, 11, 0.7);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-chip b { color: var(--gold-hi); }
+.hp-chip b { color: #fca5a5; }
+
+.chip-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--wood-ink);
+}
+.chip-dot.gold { background: #fbbf24; }
+.chip-dot.crimson { background: #ef4444; }
+
+.pill-sep {
+  width: 2px;
+  height: 22px;
+  background: rgba(42, 24, 11, 0.45);
+  border-radius: 2px;
+}
+
+.wood-select {
+  background: rgba(34, 19, 9, 0.65);
+  color: var(--cream);
+  border: 1.5px solid rgba(253, 224, 71, 0.4);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.stat-mini {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.stat-mini b {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 自動開波倒數鈕 */
+.wave-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #b45309, #78350f);
+  border: 2px solid var(--wood-ink);
+  box-shadow: inset 0 1.5px 0 rgba(254, 240, 138, 0.4);
+  color: #fffbeb;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.wave-pill-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+.wave-pill-btn b {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(24, 12, 4, 0.5);
+  color: var(--gold-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+.wave-pill-btn.fighting {
+  background: linear-gradient(180deg, #991b1b, #5f1111);
+}
+
+.wave-pill-btn:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.wood-btn {
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #6e4422, #4d2d14);
+  border: 2px solid var(--wood-ink);
+  box-shadow: inset 0 1.5px 0 rgba(255, 228, 175, 0.25);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.wood-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.14);
+}
+
+.wood-btn.accent {
+  background: linear-gradient(180deg, #eab308, #b45309);
+  color: #231408;
+}
+
+.wood-btn.paused-on {
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  color: #ffffff;
+}
+
+.wood-btn.big {
+  padding: 11px 28px;
+  font-size: 15px;
+}
+
+/* 暫停與提示條 */
+.pause-badge {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  border: 2.5px solid var(--wood-ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  z-index: 16;
+  pointer-events: none;
+}
+
+.mutator-badge {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.94), rgba(88, 17, 17, 0.94));
+  border: 2px solid #fbbf24;
+  color: #fef3c7;
+  font-size: 11.5px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  z-index: 14;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast-bar {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(42, 24, 11, 0.92);
+  border: 2px solid var(--gold);
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: 800;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+/* Boss 登場手繪卡通大立繪框 */
+.boss-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 22px 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #8c2d19, #4a140c);
+  border: 3px solid #fbbf24;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), 0 0 28px rgba(251, 191, 36, 0.35);
+  z-index: 22;
+  pointer-events: none;
+  animation: bossDrop 0.28s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+@keyframes bossDrop {
+  from { opacity: 0; transform: translate(-50%, -20px) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.boss-frame {
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  border: 3px solid #fde047;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+}
+
+#bossPortraitImg {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  display: block;
+}
+
+.boss-tag {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #fde047;
+}
+
+.boss-name {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.boss-sub {
+  font-size: 12px;
+  color: #fed7aa;
+  margin-top: 2px;
+}
+
+/* 底部浮動區（B 版超薄操作條 ＋ 懸浮木質機關列） */
+.bottom-float {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.action-strip {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  animation: stripPop 0.16s ease-out;
+}
+
+@keyframes stripPop {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.strip-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.strip-info b {
+  color: var(--gold-hi);
+  font-size: 14px;
+}
+
+.strip-lv {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(24, 12, 4, 0.55);
+  color: #fef3c7;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.strip-kills {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.strip-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.strip-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 2px solid var(--wood-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+}
+
+.strip-btn.green { background: linear-gradient(180deg, #22c55e, #15803d); }
+.strip-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+.strip-btn.red { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+.strip-btn.ghost { background: rgba(34, 19, 9, 0.65); color: var(--muted); padding: 5px 8px; }
+.strip-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.dock-wrap {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+}
+
+.tool-dock {
+  display: flex;
+  gap: 6px;
+}
+
+.tool-btn {
+  position: relative;
+  width: 78px;
+  padding: 6px 4px 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #6e4524, #4b2d15);
+  border: 2px solid var(--wood-ink);
+  box-shadow: inset 0 1.5px 0 rgba(255, 230, 180, 0.25);
+  color: var(--cream);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.tool-btn:hover {
+  transform: translateY(-3px);
+}
+
+.tool-btn.active {
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+  border-color: #fef08a;
+  color: #231408;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+}
+
+.tool-btn.active .tool-cost { color: #451a03; }
+.tool-btn.active .tool-key { color: #451a03; }
+.tool-btn.poor { opacity: 0.55; }
+
+.tool-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tool-name {
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tool-cost {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--gold-hi);
+}
+
+.tool-cost.escalated {
+  color: #fdba74;
+}
+
+.tool-key {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: rgba(255, 236, 200, 0.7);
+}
+
+.dock-dir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(34, 19, 9, 0.58);
+  border: 1.5px solid rgba(42, 24, 11, 0.8);
+  font-size: 10.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.dock-dir b {
+  font-size: 15px;
+  color: var(--gold-hi);
+}
+
+.dir-key {
+  font-size: 9.5px;
+}
+
+/* 圖鑑與結算彈窗 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 12, 8, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 35;
+}
+
+.wood-modal {
+  width: min(760px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff8eb, #f3e4c8);
+  border: 4px solid #7d4e27;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  color: #2b1d12;
+}
+
+.wood-modal.compact {
+  width: min(440px, 92vw);
+  text-align: center;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed rgba(125, 78, 39, 0.35);
+}
+
+.modal-head h2 {
+  font-size: 21px;
+  color: #5c3114;
+}
+
+.modal-head p {
+  font-size: 12.5px;
+  color: #78563c;
+  margin-top: 2px;
+}
+
+.bestiary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.beast-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #d6bfa0;
+}
+
+.beast-thumb {
+  width: 74px;
+  height: 74px;
+  border-radius: 10px;
+  border: 2px solid #7d4e27;
+  background: radial-gradient(circle at 50% 45%, #fff7df 0%, #dfc7a2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.beast-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(32, 20, 10, 0.32));
+}
+
+.beast-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #3f220e;
+}
+
+.beast-stats {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b45309;
+  margin: 2px 0;
+}
+
+.beast-desc {
+  font-size: 11px;
+  color: #574332;
+  line-height: 1.38;
+}
+
+.end-tag {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #b91c1c;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.wood-modal.compact h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.wood-modal.compact p {
+  font-size: 14px;
+  color: #6b4f39;
+  margin-bottom: 18px;
+}
