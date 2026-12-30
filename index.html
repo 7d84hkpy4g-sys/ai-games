@@ -1435,7 +1435,7 @@
       return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    (function loadGuildProgress() {
+    function loadGuildProgress() {
       let dungeonCleared = false;
       let dungeonScore = 0;
       let rouletteWins = 0;
@@ -1545,7 +1545,12 @@
         rankEl.textContent = '🥈 白銀級冒險者';
         summaryEl.textContent = `已留下 ${played}/6 項委託足跡，再推進一步就能晉級！`;
       }
-    })();
+    }
+
+    loadGuildProgress();
+    window.addEventListener('pageshow', loadGuildProgress);
+    window.addEventListener('focus', loadGuildProgress);
+    window.addEventListener('storage', loadGuildProgress);
 
     // ==================== INTERACTIVE TAVERN RUMORS ====================
     const RUMORS = [
