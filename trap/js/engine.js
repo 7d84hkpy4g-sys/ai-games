@@ -7,8 +7,23 @@ window.DungeonEngine = (() => {
 
   const TILE_SIZE = 56;
   const DIRS = PATH.DIRS; // 0:右, 1:下, 2:左, 3:上
+  const RECORD_KEY = 'abyss_architect_records_v1';
 
   let state = null;
+
+  function persistRecord(waveCleared = false) {
+    if (!state) return;
+    try {
+      const prev = JSON.parse(localStorage.getItem(RECORD_KEY) || '{}');
+      const clearedWave = waveCleared ? state.wave : Math.max(0, state.wave - 1);
+      const next = {
+        bestWave: Math.max(Number(prev.bestWave || 0), clearedWave),
+        bestPitKills: Math.max(Number(prev.bestPitKills || 0), state.pitKills || 0),
+        cleared: Boolean(prev.cleared || state.victoryShown || clearedWave >= 10),
+      };
+      localStorage.setItem(RECORD_KEY, JSON.stringify(next));
+    } catch (_) {}
+  }
 
   function createState(mapIndex = 0) {
     const mapDef = DATA.MAPS[mapIndex] || DATA.MAPS[0];
@@ -531,6 +546,7 @@ window.DungeonEngine = (() => {
     } else {
       showToast(`第 ${state.wave} 波肅清！+${waveClearGold} 金（6 秒後自動開啟下波）`);
     }
+    persistRecord(true);
   }
 
   function updateTraps(dt) {
@@ -982,6 +998,7 @@ window.DungeonEngine = (() => {
         state.enemies.splice(i, 1);
         if (state.coreHp <= 0) {
           state.gameOver = true;
+          persistRecord(false);
           showToast('地牢核心失守！按重開鍵重新設計你的死亡迷宮！');
         }
         continue;

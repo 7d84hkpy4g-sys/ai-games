@@ -1341,9 +1341,9 @@
             <li>🗺️ 4 座手工地牢（斷崖迴廊到黑曜王座）＋第 11 波起無盡突變詞綴</li>
           </ul>
 
-          <div class="stamp-box">
-            <span>⚒️ 工坊試煉規格</span>
-            <strong>4 座地牢｜10 波考題＋無盡突變</strong>
+          <div class="stamp-box" id="rec-trap">
+            <span>🏅 深淵工坊紀錄</span>
+            <strong>尚未進駐工坊</strong>
           </div>
 
           <a class="btn-accept btn-trap" href="trap/">🧱 撕下委託・進駐深淵工坊</a>
@@ -1446,6 +1446,9 @@
       let fishingDepth = 0;
       let fishingDex = 0;
       let fishingCleared = false;
+      let trapWave = 0;
+      let trapPits = 0;
+      let trapCleared = false;
 
       try {
         const raw = localStorage.getItem('dragon_dungeon_records_v1');
@@ -1512,20 +1515,35 @@
         }
       } catch (_) {}
 
-      const badges = (dungeonCleared ? 1 : 0) + (rouletteWins >= 5 ? 1 : 0) + (puffBest >= 3000 ? 1 : 0) + (echoCleared ? 1 : 0) + (fishingCleared ? 1 : 0);
-      const played = (dungeonScore > 0 ? 1 : 0) + (rouletteWins > 0 ? 1 : 0) + (puffBest > 0 ? 1 : 0) + ((echoBest > 0 || echoHigh > 0) ? 1 : 0) + ((fishingDepth > 0 || fishingDex > 0) ? 1 : 0);
+      try {
+        const rawTrap = localStorage.getItem('abyss_architect_records_v1');
+        if (rawTrap) {
+          const rec = JSON.parse(rawTrap);
+          trapWave = Number(rec.bestWave || 0);
+          trapPits = Number(rec.bestPitKills || 0);
+          trapCleared = Boolean(rec.cleared || trapWave >= 10);
+          if (trapWave > 0 || trapPits > 0) {
+            const recEl = document.getElementById('rec-trap');
+            if (trapCleared) recEl.classList.add('cleared');
+            recEl.innerHTML = `<span>${trapCleared ? '✅ 守住十波總攻' : '🧱 工坊戰績'}</span><strong>最高第 ${trapWave} 波｜墜殺 ${trapPits} 名</strong>`;
+          }
+        }
+      } catch (_) {}
+
+      const badges = (dungeonCleared ? 1 : 0) + (rouletteWins >= 5 ? 1 : 0) + (puffBest >= 3000 ? 1 : 0) + (echoCleared ? 1 : 0) + (fishingCleared ? 1 : 0) + (trapCleared ? 1 : 0);
+      const played = (dungeonScore > 0 ? 1 : 0) + (rouletteWins > 0 ? 1 : 0) + (puffBest > 0 ? 1 : 0) + ((echoBest > 0 || echoHigh > 0) ? 1 : 0) + ((fishingDepth > 0 || fishingDex > 0) ? 1 : 0) + ((trapWave > 0 || trapPits > 0) ? 1 : 0);
 
       const rankEl = document.getElementById('guild-rank');
       const summaryEl = document.getElementById('guild-summary');
-      if (badges === 5) {
+      if (badges === 6) {
         rankEl.textContent = '👑 傳說級大冒險者';
-        summaryEl.textContent = '五大懸賞全制霸！公會牆上已掛滿你的傳說';
-      } else if (badges >= 1 || rouletteWins >= 3 || puffBest >= 1000 || echoHigh >= 5 || fishingDex >= 10) {
+        summaryEl.textContent = '六大懸賞全制霸！公會牆上已掛滿你的傳說';
+      } else if (badges >= 1 || rouletteWins >= 3 || puffBest >= 1000 || echoHigh >= 5 || fishingDex >= 10 || trapWave >= 5) {
         rankEl.textContent = '🥇 黃金級冒險者';
-        summaryEl.textContent = `已完成 ${badges}/5 項高階目標！撕下委託繼續刷新紀錄吧`;
+        summaryEl.textContent = `已完成 ${badges}/6 項高階目標！撕下委託繼續刷新紀錄吧`;
       } else if (played > 0) {
         rankEl.textContent = '🥈 白銀級冒險者';
-        summaryEl.textContent = `已留下 ${played}/5 項委託足跡，再推進一步就能晉級！`;
+        summaryEl.textContent = `已留下 ${played}/6 項委託足跡，再推進一步就能晉級！`;
       }
     })();
 
