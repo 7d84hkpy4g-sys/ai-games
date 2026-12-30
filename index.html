@@ -544,51 +544,453 @@
     .portal-name { font-size: clamp(26px, 4vw, 40px); font-weight: 900; color: #fff5e1; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85); }
     .portal-en { font-size: 14px; color: rgba(240, 220, 186, 0.85); }
 
-    /* Responsive Mobile Mode (< 860px) */
+    /* Desktop wrapper behaves transparently so desktop layout is 100% unchanged */
+    .desk-topbar {
+      display: contents;
+    }
+
+    /* Hidden on desktop; shown only on mobile <= 860px */
+    .staple-pad {
+      display: none;
+    }
+
+    /* Responsive Mobile Mode (<= 860px): Stapled Parchment Stack flipping upward from bottom */
     @media (max-width: 860px) {
-      body { justify-content: flex-start; padding: 10px; }
+      body {
+        justify-content: flex-start;
+        padding: 8px;
+        min-height: 100dvh;
+      }
+
+      .stage-outer {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      /* Scarred tavern wooden desk instead of open leather book */
       .book-zoom-stage {
         aspect-ratio: auto;
-        background: linear-gradient(180deg, #2b170c, #170c06);
-        border: 4px solid #59341d;
-        padding: 12px;
+        background:
+          radial-gradient(ellipse at 50% 35%, rgba(84, 48, 22, 0.34), rgba(14, 7, 3, 0.88) 82%),
+          repeating-linear-gradient(
+            90deg,
+            #261409 0px,
+            #2b170b 22px,
+            #211107 46px,
+            #29160a 78px
+          );
+        border: 1px solid rgba(132, 86, 44, 0.38);
+        border-radius: 12px;
+        padding: 10px 10px 18px;
+        overflow: visible;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.88), inset 0 0 40px rgba(0, 0, 0, 0.65);
       }
+
+      .book-zoom-stage::before {
+        border-radius: 12px;
+      }
+
+      .desk-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 25;
+      }
+
       .desk-meta-left, .desk-meta-right {
         position: static;
         transform: none;
-        margin-bottom: 8px;
+        margin: 0;
       }
-      .ribbon-index-wrap { position: static; width: 100%; height: auto; margin-bottom: 10px; }
-      .ribbon-scroll-btn { display: none !important; }
-      .ribbon-index { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding: 2px 0 6px; gap: 6px; }
-      .index-heading { color: #e2c99e; padding-left: 0; }
-      .cloth-tab { transform: none; clip-path: none; border-radius: 4px; padding: 5px 9px; }
-      .cloth-tab:hover, .cloth-tab.on-page { transform: none; }
-      .flipbook-mount {
-        position: relative;
-        left: 0;
-        top: 0;
+
+      .desk-plaque {
+        padding: 5px 9px;
+      }
+
+      .desk-plaque-title { font-size: 12.5px; }
+      .desk-plaque-sub { font-size: 10.5px; }
+      .iron-btn { font-size: 11px; padding: 5px 8px; }
+
+      .ribbon-index-wrap {
+        position: static;
         width: 100%;
-        height: 460px;
+        height: auto;
+        margin-bottom: 10px;
+        gap: 3px;
+        z-index: 25;
       }
+
+      .ribbon-scroll-btn { display: none !important; }
+      .index-heading {
+        color: rgba(232, 204, 158, 0.8);
+        padding-left: 2px;
+        font-size: 10.5px;
+      }
+
+      .ribbon-index {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 0 5px;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .cloth-tab {
+        transform: none;
+        clip-path: none;
+        border-radius: 5px;
+        padding: 5px 9px;
+      }
+      .cloth-tab:hover, .cloth-tab.on-page { transform: none; }
+      .tab-ico { font-size: 13px; }
+      .tab-name { font-size: 11.5px; }
+      .tab-genre { font-size: 9.5px; }
+
+      /* Hide desktop StPageFlip book on mobile */
+      .flipbook-mount {
+        display: none !important;
+      }
+
+      /* ============ MOBILE STAPLED PARCHMENT STACK ============ */
+      .staple-pad {
+        display: block;
+        position: relative;
+        width: 100%;
+        margin: 6px auto 0;
+        padding-top: 10px;
+        z-index: 10;
+      }
+
+      /* Tucked-up edge of previously flipped sheets above the staples */
+      .flipped-lip {
+        position: relative;
+        width: 92%;
+        height: 0;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 4px 4px 0 0;
+        background:
+          linear-gradient(180deg, rgba(46, 24, 10, 0.45), rgba(28, 13, 4, 0.12) 45%, rgba(0, 0, 0, 0.42)),
+          url('assets/torn_parchment.jpg') center top/cover no-repeat;
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 198, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        z-index: 18;
+        border: 0;
+        font-family: inherit;
+      }
+
+      .staple-pad[data-flipped="1"] .flipped-lip {
+        height: 22px;
+        opacity: 0.94;
+        pointer-events: auto;
+      }
+
+      .staple-pad[data-flipped="2"] .flipped-lip {
+        height: 26px;
+        opacity: 0.98;
+        pointer-events: auto;
+        box-shadow:
+          0 -3px 0 -1px #c9ad7f,
+          0 -5px 10px rgba(0, 0, 0, 0.65),
+          inset 0 1px 0 rgba(255, 236, 198, 0.4);
+      }
+
+      .flipped-lip-txt {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: rgba(46, 24, 10, 0.82);
+        text-shadow: 0 1px 0 rgba(255, 240, 210, 0.45);
+      }
+
+      .staple-stage {
+        position: relative;
+        width: 100%;
+        height: clamp(468px, calc(100dvh - 178px), 630px);
+        perspective: 1350px;
+        perspective-origin: 50% 42%;
+      }
+
+      /* Layered ragged paper thickness peeking out beneath the bottom edge */
+      .stack-under {
+        position: absolute;
+        left: 2%;
+        right: 2%;
+        top: 10px;
+        bottom: -7px;
+        background:
+          linear-gradient(180deg, rgba(60, 32, 12, 0.25), rgba(38, 18, 6, 0.42)),
+          url('assets/torn_parchment.jpg') center bottom/cover no-repeat;
+        border-radius: 2px 2px 4px 4px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.72);
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+
+      .stack-under-1 {
+        transform: rotate(-0.75deg) translateY(0px);
+        z-index: 2;
+      }
+
+      .stack-under-2 {
+        left: 3.6%;
+        right: 1.2%;
+        bottom: -12px;
+        transform: rotate(0.9deg) translateY(0px);
+        filter: brightness(0.86);
+        z-index: 1;
+      }
+
+      .staple-pad[data-remaining="1"] .stack-under-2 { opacity: 0; }
+      .staple-pad[data-remaining="0"] .stack-under-1,
+      .staple-pad[data-remaining="0"] .stack-under-2 { opacity: 0; }
+
+      /* Two Rusted Metal Staples clinched across top edge */
+      .staple-bar {
+        position: absolute;
+        top: 10px;
+        left: 0;
+        right: 0;
+        height: 22px;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .staple-pin {
+        position: absolute;
+        top: 4px;
+        width: 46px;
+        height: 7px;
+        border-radius: 3px;
+        background:
+          radial-gradient(circle at 26% 45%, rgba(138, 66, 26, 0.55), transparent 40%),
+          radial-gradient(circle at 74% 60%, rgba(110, 48, 18, 0.48), transparent 42%),
+          linear-gradient(180deg, #b6a694 0%, #ded2c2 24%, #826b57 62%, #3a2719 100%);
+        border: 1px solid rgba(28, 15, 7, 0.82);
+        box-shadow:
+          0 3px 5px rgba(14, 6, 2, 0.72),
+          0 1px 0 rgba(255, 240, 214, 0.25),
+          inset 0 1px 1px rgba(255, 248, 236, 0.55);
+      }
+
+      .staple-pin::before,
+      .staple-pin::after {
+        content: "";
+        position: absolute;
+        top: 1px;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #180b04 45%, rgba(60, 28, 10, 0.5) 100%);
+        box-shadow: 0 1px 1px rgba(255, 236, 200, 0.28);
+      }
+
+      .staple-pin::before { left: -4px; }
+      .staple-pin::after { right: -4px; }
+
+      .staple-pin.left {
+        left: 20%;
+        transform: rotate(-1.3deg);
+      }
+
+      .staple-pin.right {
+        right: 20%;
+        transform: rotate(1.4deg);
+      }
+
+      /* Interactive Sheet Container */
+      .staple-sheets {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        z-index: 10;
+      }
+
+      .staple-sheet {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 14px;
+        transform-style: preserve-3d;
+        will-change: transform, opacity;
+      }
+
+      .staple-sheet.is-flipped {
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .staple-sheet.is-under {
+        pointer-events: none;
+      }
+
+      .sheet-front,
+      .sheet-back {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 3px 3px 5px 5px;
+        overflow: hidden;
+      }
+
+      .sheet-front {
+        background:
+          radial-gradient(circle at 14% 10%, rgba(108, 58, 20, 0.2), transparent 36%),
+          radial-gradient(circle at 88% 92%, rgba(86, 44, 14, 0.24), transparent 38%),
+          url('assets/torn_parchment.jpg') center/cover no-repeat;
+        box-shadow:
+          0 10px 24px rgba(0, 0, 0, 0.62),
+          inset 0 0 34px rgba(56, 26, 8, 0.44);
+        display: flex;
+        flex-direction: column;
+        padding: 30px 12px 10px;
+        gap: 8px;
+      }
+
+      /* Physical horizontal fold crease right below the staples */
+      .sheet-front::before {
+        content: "";
+        position: absolute;
+        top: 23px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          180deg,
+          rgba(42, 20, 6, 0.32) 0%,
+          rgba(255, 240, 210, 0.26) 52%,
+          rgba(42, 20, 6, 0.08) 100%
+        );
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      .sheet-back {
+        transform: rotateX(180deg);
+        background:
+          radial-gradient(circle at 50% 40%, rgba(44, 22, 8, 0.32), rgba(20, 9, 3, 0.68)),
+          url('assets/torn_parchment.jpg') center/cover no-repeat;
+        box-shadow: inset 0 0 42px rgba(20, 8, 2, 0.72);
+      }
+
+      /* Dynamic light/crease band while sheet bends upward */
+      .sheet-curl-shade {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 25;
+        opacity: 0;
+      }
+
+      /* Dynamic cast shadow onto the sheet revealed underneath */
+      .sheet-under-shadow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 24;
+        opacity: 0;
+        background: linear-gradient(180deg, rgba(16, 7, 2, 0.62) 0%, rgba(16, 7, 2, 0.26) 58%, transparent 100%);
+      }
+
+      /* Realistic bottom-right curled paper corner affordance (no ugly buttons!) */
+      .sheet-corner-curl {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 48px;
+        height: 48px;
+        z-index: 28;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        background: transparent;
+      }
+
+      .sheet-corner-curl::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(
+          315deg,
+          rgba(22, 10, 3, 0.56) 0%,
+          rgba(34, 16, 5, 0.28) 44%,
+          rgba(244, 226, 190, 0.94) 48%,
+          #d7b988 64%,
+          #9e7445 100%
+        );
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        box-shadow: -4px -4px 10px rgba(24, 10, 2, 0.42);
+        transition: width 0.22s ease, height 0.22s ease, filter 0.22s ease;
+      }
+
+      .sheet-corner-curl:active::before {
+        width: 52px;
+        height: 52px;
+        filter: brightness(1.06);
+      }
+
+      /* Subtle paper-edge ink header & footer on mobile sheets */
+      .staple-sheet .ink-header {
+        font-size: 11px;
+        padding: 0 2px 4px;
+      }
+
+      .staple-sheet .flyers-col {
+        gap: 11px;
+      }
+
+      .staple-sheet .torn-flyer {
+        grid-template-columns: 36% 1fr;
+        gap: 9px;
+        padding: 11px 10px 8px;
+        -webkit-user-drag: none;
+      }
+
+      .staple-sheet .wanted-num { font-size: 10px; letter-spacing: 1px; }
+      .staple-sheet .genre-seal { font-size: 10px; padding: 0 5px; }
+      .staple-sheet .quest-h { font-size: 16px; margin-top: 4px; }
+      .staple-sheet .quest-hook { font-size: 12px; line-height: 1.35; margin-top: 3px; }
+      .staple-sheet .quest-spec { font-size: 10.5px; margin-top: 3px; }
+      .staple-sheet .bounty-foot { font-size: 11px; padding-top: 4px; }
+      .staple-sheet .red-stamp { font-size: 10.5px; bottom: 25px; right: 7px; }
+      .staple-sheet .page-foot-note { font-size: 10.5px; padding-top: 0; }
     }
   </style>
 </head>
 <body>
   <div class="stage-outer">
     <div class="book-zoom-stage" id="book-stage">
-      <!-- Top-Left Minimal Adventurer Rank Plaque -->
-      <div class="desk-meta-left">
-        <div class="desk-plaque">
-          <div class="desk-plaque-title" id="guild-rank">🥉 見習冒險者</div>
-          <div class="desk-plaque-sub" id="guild-summary">共 6 件懸賞</div>
+      <!-- Top Minimal Plaques & Controls -->
+      <div class="desk-topbar">
+        <div class="desk-meta-left">
+          <div class="desk-plaque">
+            <div class="desk-plaque-title" id="guild-rank">🥉 見習冒險者</div>
+            <div class="desk-plaque-sub" id="guild-summary">共 6 件懸賞</div>
+          </div>
         </div>
-      </div>
 
-      <!-- Top-Right Minimal Controls -->
-      <div class="desk-meta-right">
-        <button class="iron-btn" id="btn-sound" type="button">🔊 音效</button>
-        <a class="iron-btn" href="https://github.com/7d84hkpy4g-sys/ai-games" target="_blank" rel="noopener">GitHub</a>
+        <div class="desk-meta-right">
+          <button class="iron-btn" id="btn-sound" type="button">🔊 音效</button>
+          <a class="iron-btn" href="https://github.com/7d84hkpy4g-sys/ai-games" target="_blank" rel="noopener">GitHub</a>
+        </div>
       </div>
 
       <!-- Scrollable Book-Edge Cloth Index Tabs -->
@@ -602,9 +1004,25 @@
         <button type="button" class="ribbon-scroll-btn" id="btn-rib-down" aria-label="向下捲動書籤">▼</button>
       </aside>
 
-      <!-- StPageFlip Interactive Soft-Paper Book -->
+      <!-- Desktop: StPageFlip Interactive Soft-Paper Book -->
       <div class="flipbook-mount">
         <div id="flipbook"></div>
+      </div>
+
+      <!-- Mobile: Top-Stapled Parchment Stack (Flip upward from bottom) -->
+      <div class="staple-pad" id="staple-pad" data-flipped="0" data-remaining="2">
+        <button type="button" class="flipped-lip" id="flipped-lip" aria-label="拉回上一張紙">
+          <span class="flipped-lip-txt" id="flipped-lip-txt">▾ 拉回上張</span>
+        </button>
+        <div class="staple-stage">
+          <div class="stack-under stack-under-2" aria-hidden="true"></div>
+          <div class="stack-under stack-under-1" aria-hidden="true"></div>
+          <div class="staple-bar" aria-hidden="true">
+            <span class="staple-pin left"></span>
+            <span class="staple-pin right"></span>
+          </div>
+          <div class="staple-sheets" id="staple-sheets"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -891,9 +1309,23 @@
     let isTransitioning = false;
     let pendingSpotlight = null;
     let spotlightTimer = null;
+    const MOBILE_TOTAL_SHEETS = Math.ceil(QUESTS.length / QUESTS_PER_LEAF);
+    const mobileMql = window.matchMedia('(max-width: 860px)');
+    function isMobileMode() { return mobileMql.matches; }
+
+    let mobileSheet = Math.min(currentLeaf, MOBILE_TOTAL_SHEETS - 1);
+    let mobileSheetsBuilt = false;
+    let mobileSheetEls = [];
+    let mobileAnimating = false;
+    let mobileAnimFrame = null;
+    let suppressMobileClickUntil = 0;
 
     const stageEl = document.getElementById('book-stage');
     const flipbookEl = document.getElementById('flipbook');
+    const staplePadEl = document.getElementById('staple-pad');
+    const stapleSheetsEl = document.getElementById('staple-sheets');
+    const flippedLipBtn = document.getElementById('flipped-lip');
+    const flippedLipTxt = document.getElementById('flipped-lip-txt');
     const ribbonWrap = document.getElementById('ribbon-wrap');
     const ribbonIndex = document.getElementById('ribbon-index');
     const indexCountEl = document.getElementById('index-count');
@@ -1024,7 +1456,7 @@
       return p;
     }
 
-    // ==================== BUILD ALL PAGES FOR STPAGEFLIP ====================
+    // ==================== SHARED TORN BOUNTY FLYER BUILDER ====================
     const TEARS = ['tear-1', 'tear-2', 'tear-3', 'tear-4'];
 
     function buildFlyerHtml(quest, tearIdx, prog, emptyNum) {
@@ -1094,6 +1526,373 @@
       }
     }
 
+    // ==================== MOBILE TOP-STAPLED PARCHMENT STACK ====================
+    function createMobileStapleSheets(prog) {
+      if (mobileSheetsBuilt) return;
+      mobileSheetsBuilt = true;
+      stapleSheetsEl.innerHTML = '';
+      mobileSheetEls = [];
+
+      for (let sIdx = 0; sIdx < MOBILE_TOTAL_SHEETS; sIdx++) {
+        const q1Idx = sIdx * QUESTS_PER_LEAF;
+        const q2Idx = q1Idx + 1;
+        const hasNext = sIdx < MOBILE_TOTAL_SHEETS - 1;
+
+        const sheet = document.createElement('div');
+        sheet.className = 'staple-sheet';
+        sheet.dataset.sheet = String(sIdx);
+        sheet.innerHTML = `
+          <div class="sheet-front">
+            <div class="sheet-under-shadow" aria-hidden="true"></div>
+            <div class="sheet-curl-shade" aria-hidden="true"></div>
+            <div class="ink-header">
+              <span>公會釘裝懸賞紙疊</span>
+              <span>第 ${sIdx + 1} / ${MOBILE_TOTAL_SHEETS} 張</span>
+            </div>
+            <div class="flyers-col">
+              ${buildFlyerHtml(QUESTS[q1Idx], q1Idx, prog, q1Idx + 1)}
+              ${buildFlyerHtml(QUESTS[q2Idx], q2Idx, prog, q2Idx + 1)}
+            </div>
+            <div class="page-foot-note">— ${sIdx + 1} / ${MOBILE_TOTAL_SHEETS} —</div>
+            ${hasNext ? `<button type="button" class="sheet-corner-curl" aria-label="從底部往上翻下一張"></button>` : ''}
+          </div>
+          <div class="sheet-back" aria-hidden="true"></div>
+        `;
+        stapleSheetsEl.appendChild(sheet);
+        mobileSheetEls.push(sheet);
+      }
+
+      updateMobileStackInstant();
+    }
+
+    function applySheetFlipVisual(sheetIdx, progress, grabBias = 0.35) {
+      const sheet = mobileSheetEls[sheetIdx];
+      if (!sheet) return;
+      const p = Math.max(0, Math.min(1, progress));
+      const deg = p * 176;
+      const arc = Math.sin(p * Math.PI);
+      const liftZ = 20 * arc;
+      const twistY = -grabBias * 7.2 * arc;
+      const twistZ = grabBias * 2.1 * arc;
+      const opacity = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
+
+      sheet.style.transform = `translateZ(${liftZ.toFixed(1)}px) rotateX(${deg.toFixed(2)}deg) rotateY(${twistY.toFixed(2)}deg) rotateZ(${twistZ.toFixed(2)}deg)`;
+      sheet.style.opacity = opacity.toFixed(3);
+
+      const curlShade = sheet.querySelector('.sheet-curl-shade');
+      if (curlShade) {
+        if (p <= 0.005 || p >= 0.995) {
+          curlShade.style.opacity = '0';
+        } else {
+          const bandPos = Math.max(4, Math.min(96, 100 - p * 125));
+          curlShade.style.opacity = Math.min(0.88, arc * 0.95).toFixed(3);
+          curlShade.style.background = `linear-gradient(180deg,
+            rgba(22, 10, 3, ${(0.28 * arc).toFixed(3)}) 0%,
+            rgba(255, 244, 218, ${(0.24 * arc).toFixed(3)}) ${Math.max(0, bandPos - 14).toFixed(1)}%,
+            rgba(46, 22, 6, ${(0.34 * arc).toFixed(3)}) ${bandPos.toFixed(1)}%,
+            transparent ${Math.min(100, bandPos + 22).toFixed(1)}%)`;
+        }
+      }
+
+      const nextSheet = mobileSheetEls[sheetIdx + 1];
+      if (nextSheet) {
+        const underShadow = nextSheet.querySelector('.sheet-under-shadow');
+        if (underShadow) {
+          if (p <= 0.005 || p >= 0.995) {
+            underShadow.style.opacity = '0';
+            underShadow.style.clipPath = '';
+          } else {
+            const shadowReach = Math.max(0, Math.min(100, (1 - p * 0.95) * 100));
+            underShadow.style.opacity = (0.64 * Math.pow(1 - p, 0.7)).toFixed(3);
+            underShadow.style.clipPath = `inset(0 0 ${(100 - shadowReach).toFixed(1)}% 0)`;
+          }
+        }
+      }
+    }
+
+    function updateMobileStackInstant() {
+      if (!mobileSheetsBuilt) return;
+      staplePadEl.dataset.flipped = String(Math.min(2, mobileSheet));
+      staplePadEl.dataset.remaining = String(Math.min(2, Math.max(0, MOBILE_TOTAL_SHEETS - 1 - mobileSheet)));
+      flippedLipTxt.textContent = mobileSheet > 0 ? `▾ 拉回第 ${mobileSheet} 張` : '';
+
+      mobileSheetEls.forEach((sheet, idx) => {
+        const isFlipped = idx < mobileSheet;
+        const isCurrent = idx === mobileSheet;
+        sheet.classList.toggle('is-flipped', isFlipped);
+        sheet.classList.toggle('is-under', idx > mobileSheet);
+        sheet.style.zIndex = String(30 - idx * 3);
+
+        const curlShade = sheet.querySelector('.sheet-curl-shade');
+        const underShadow = sheet.querySelector('.sheet-under-shadow');
+        if (curlShade) curlShade.style.opacity = '0';
+        if (underShadow) { underShadow.style.opacity = '0'; underShadow.style.clipPath = ''; }
+
+        if (isFlipped) {
+          sheet.style.transform = 'rotateX(176deg)';
+          sheet.style.opacity = '0';
+        } else {
+          sheet.style.transform = 'rotateX(0deg)';
+          sheet.style.opacity = '1';
+        }
+        sheet.style.pointerEvents = isCurrent ? 'auto' : 'none';
+      });
+    }
+
+    function animateSheetProgress(sheetIdx, fromP, toP, duration, grabBias, onDone) {
+      if (mobileAnimFrame) cancelAnimationFrame(mobileAnimFrame);
+      mobileAnimating = true;
+      const startTime = performance.now();
+      const sheet = mobileSheetEls[sheetIdx];
+      if (sheet) {
+        sheet.classList.remove('is-flipped', 'is-under');
+        sheet.style.zIndex = '42';
+      }
+
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Soft paper ease-out cubic
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = fromP + (toP - fromP) * eased;
+        applySheetFlipVisual(sheetIdx, cur, grabBias);
+        if (t < 1) {
+          mobileAnimFrame = requestAnimationFrame(tick);
+        } else {
+          mobileAnimFrame = null;
+          mobileAnimating = false;
+          if (onDone) onDone();
+        }
+      }
+      mobileAnimFrame = requestAnimationFrame(tick);
+    }
+
+    function commitMobileSheet(newIdx, playSound = true) {
+      mobileSheet = Math.max(0, Math.min(MOBILE_TOTAL_SHEETS - 1, newIdx));
+      currentLeaf = mobileSheet;
+      try { sessionStorage.setItem('guild_book_leaf', String(currentLeaf)); } catch (_) {}
+      updateMobileStackInstant();
+      if (playSound) BookSFX.flip();
+      renderRibbonIndex(readProgress());
+      if (pendingSpotlight) {
+        const targetId = pendingSpotlight;
+        pendingSpotlight = null;
+        setTimeout(() => spotlightQuest(targetId), 90);
+      }
+    }
+
+    function animateMobileStep(delta, grabBias = 0.45, duration = 420) {
+      if (mobileAnimating || isTransitioning) return;
+      const target = mobileSheet + delta;
+      if (target < 0 || target >= MOBILE_TOTAL_SHEETS) return;
+      if (delta > 0) {
+        const sIdx = mobileSheet;
+        BookSFX.flip();
+        animateSheetProgress(sIdx, 0, 1, duration, grabBias, () => {
+          commitMobileSheet(target, false);
+        });
+      } else {
+        const sIdx = mobileSheet - 1;
+        BookSFX.flip();
+        animateSheetProgress(sIdx, 1, 0, duration, grabBias, () => {
+          commitMobileSheet(target, false);
+        });
+      }
+    }
+
+    function flipMobileTo(targetSheet) {
+      const clamped = Math.max(0, Math.min(MOBILE_TOTAL_SHEETS - 1, targetSheet));
+      if (clamped === mobileSheet || mobileAnimating) return;
+      const step = clamped > mobileSheet ? 1 : -1;
+      const multi = Math.abs(clamped - mobileSheet) > 1;
+      const sIdx = step > 0 ? mobileSheet : mobileSheet - 1;
+      BookSFX.flip();
+      animateSheetProgress(sIdx, step > 0 ? 0 : 1, step > 0 ? 1 : 0, multi ? 280 : 420, 0.4, () => {
+        mobileSheet += step;
+        currentLeaf = mobileSheet;
+        try { sessionStorage.setItem('guild_book_leaf', String(currentLeaf)); } catch (_) {}
+        updateMobileStackInstant();
+        renderRibbonIndex(readProgress());
+        if (mobileSheet !== clamped) {
+          flipMobileTo(clamped);
+        } else if (pendingSpotlight) {
+          const targetId = pendingSpotlight;
+          pendingSpotlight = null;
+          setTimeout(() => spotlightQuest(targetId), 90);
+        }
+      });
+    }
+
+    // Interactive bottom-up / top-down soft paper dragging on mobile stapled sheets
+    (function bindMobileStapleGestures() {
+      let ptrId = null;
+      let startX = 0;
+      let startY = 0;
+      let lastY = 0;
+      let lastTime = 0;
+      let velocityY = 0;
+      let hasDragged = false;
+      let dragDir = null; // 'up' | 'down' | 'rubber'
+      let activeIdx = -1;
+      let grabBias = 0.35;
+      let curProgress = 0;
+
+      stapleSheetsEl.addEventListener('dragstart', (e) => e.preventDefault());
+
+      stapleSheetsEl.addEventListener('pointerdown', (e) => {
+        if (!isMobileMode() || mobileAnimating || isTransitioning) return;
+        if (e.button !== undefined && e.button !== 0) return;
+
+        ptrId = e.pointerId;
+        startX = e.clientX;
+        startY = lastY = e.clientY;
+        lastTime = performance.now();
+        velocityY = 0;
+        hasDragged = false;
+        dragDir = null;
+        activeIdx = -1;
+        curProgress = 0;
+
+        const rect = stapleSheetsEl.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        grabBias = (relX - 0.5) * 2; // -1 (left) .. +1 (right)
+      });
+
+      stapleSheetsEl.addEventListener('pointermove', (e) => {
+        if (ptrId === null || e.pointerId !== ptrId) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastTime);
+        velocityY = (e.clientY - lastY) / dt; // px/ms, negative = upward
+        lastY = e.clientY;
+        lastTime = now;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!hasDragged) {
+          if (Math.abs(dy) < 10) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+            // Horizontal gesture — ignore so user isn't hijacked
+            ptrId = null;
+            return;
+          }
+          hasDragged = true;
+          try { stapleSheetsEl.setPointerCapture(ptrId); } catch (_) {}
+
+          if (dy < 0) {
+            if (mobileSheet < MOBILE_TOTAL_SHEETS - 1) {
+              dragDir = 'up';
+              activeIdx = mobileSheet;
+            } else {
+              dragDir = 'rubber';
+              activeIdx = mobileSheet;
+            }
+          } else {
+            if (mobileSheet > 0) {
+              dragDir = 'down';
+              activeIdx = mobileSheet - 1;
+              const prevEl = mobileSheetEls[activeIdx];
+              if (prevEl) {
+                prevEl.classList.remove('is-flipped');
+                prevEl.style.zIndex = '42';
+              }
+            } else {
+              ptrId = null;
+              return;
+            }
+          }
+        }
+
+        const stageH = Math.max(260, stapleSheetsEl.clientHeight);
+        if (dragDir === 'up') {
+          curProgress = Math.max(0, Math.min(1, (-dy) / (stageH * 0.6)));
+          applySheetFlipVisual(activeIdx, curProgress, grabBias);
+        } else if (dragDir === 'down') {
+          curProgress = Math.max(0, Math.min(1, 1 - dy / (stageH * 0.6)));
+          applySheetFlipVisual(activeIdx, curProgress, grabBias);
+        } else if (dragDir === 'rubber') {
+          curProgress = Math.max(0, Math.min(0.08, (-dy) / (stageH * 3.4)));
+          applySheetFlipVisual(activeIdx, curProgress, grabBias);
+        }
+      });
+
+      function finishDrag(e, cancelled) {
+        if (ptrId === null || e.pointerId !== ptrId) return;
+        const wasDragged = hasDragged;
+        const dir = dragDir;
+        const idx = activeIdx;
+        const p = curProgress;
+        const vy = velocityY;
+        const bias = grabBias;
+
+        try { stapleSheetsEl.releasePointerCapture(ptrId); } catch (_) {}
+        ptrId = null;
+        hasDragged = false;
+        dragDir = null;
+
+        if (!wasDragged) return;
+
+        suppressMobileClickUntil = performance.now() + 360;
+
+        if (dir === 'up') {
+          if (!cancelled && (p > 0.18 || vy < -0.35)) {
+            BookSFX.flip();
+            animateSheetProgress(idx, p, 1, Math.max(180, (1 - p) * 380), bias, () => {
+              commitMobileSheet(mobileSheet + 1, false);
+            });
+          } else {
+            animateSheetProgress(idx, p, 0, Math.max(150, p * 300), bias, () => {
+              updateMobileStackInstant();
+            });
+          }
+        } else if (dir === 'down') {
+          if (!cancelled && (p < 0.82 || vy > 0.35)) {
+            BookSFX.flip();
+            animateSheetProgress(idx, p, 0, Math.max(180, p * 380), bias, () => {
+              commitMobileSheet(mobileSheet - 1, false);
+            });
+          } else {
+            animateSheetProgress(idx, p, 1, Math.max(150, (1 - p) * 300), bias, () => {
+              updateMobileStackInstant();
+            });
+          }
+        } else if (dir === 'rubber') {
+          animateSheetProgress(idx, p, 0, 180, bias, () => {
+            updateMobileStackInstant();
+          });
+        }
+      }
+
+      stapleSheetsEl.addEventListener('pointerup', (e) => finishDrag(e, false));
+      stapleSheetsEl.addEventListener('pointercancel', (e) => finishDrag(e, true));
+
+      // Tap handler for torn flyers & curled bottom-right corner
+      stapleSheetsEl.addEventListener('click', (e) => {
+        if (performance.now() < suppressMobileClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        const corner = e.target.closest('.sheet-corner-curl');
+        if (corner) {
+          e.preventDefault();
+          e.stopPropagation();
+          animateMobileStep(1, 0.72);
+          return;
+        }
+        const link = e.target.closest('.torn-flyer');
+        if (!link) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        enterWithZoom(link);
+      });
+
+      flippedLipBtn.addEventListener('click', () => {
+        if (!isMobileMode() || mobileSheet <= 0) return;
+        animateMobileStep(-1, -0.1);
+      });
+    })();
+
     // ==================== REFRESH PROGRESS IN PLACE (No rebuild flicker!) ====================
     function syncProgressUI() {
       const prog = readProgress();
@@ -1121,9 +1920,10 @@
     window.addEventListener('resize', updateRibbonScrollCue);
 
     function isQuestVisibleOnCurrentSpread(qIdx) {
+      const leafOf = Math.floor(qIdx / QUESTS_PER_LEAF);
+      if (isMobileMode()) return leafOf === mobileSheet;
       if (!pageFlip) return Math.floor(qIdx / 4) === Math.floor(currentLeaf / 2);
       const isPortrait = pageFlip.getOrientation() === 'portrait';
-      const leafOf = Math.floor(qIdx / QUESTS_PER_LEAF);
       if (isPortrait) return leafOf === currentLeaf;
       const spreadStart = Math.floor(currentLeaf / 2) * 2;
       return leafOf === spreadStart || leafOf === spreadStart + 1;
@@ -1155,7 +1955,13 @@
       requestAnimationFrame(updateRibbonScrollCue);
 
       const activeTab = ribbonIndex.querySelector('.cloth-tab.on-page');
-      if (activeTab) activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      if (activeTab) {
+        if (isMobileMode()) {
+          ribbonIndex.scrollTo({ left: Math.max(0, activeTab.offsetLeft - 12), behavior: 'smooth' });
+        } else {
+          activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        }
+      }
 
       ribbonIndex.querySelectorAll('.cloth-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1165,6 +1971,9 @@
           if (isQuestVisibleOnCurrentSpread(idx)) {
             BookSFX.flip();
             spotlightQuest(q.id);
+          } else if (isMobileMode()) {
+            pendingSpotlight = q.id;
+            flipMobileTo(targetLeaf);
           } else if (pageFlip) {
             pendingSpotlight = q.id;
             BookSFX.flip();
@@ -1177,7 +1986,8 @@
     function spotlightQuest(qId) {
       clearTimeout(spotlightTimer);
       document.querySelectorAll('.flyer-slot.spotlit').forEach((el) => el.classList.remove('spotlit'));
-      const slot = document.querySelector(`.flyer-slot[data-qid="${qId}"]`);
+      const scope = isMobileMode() ? stapleSheetsEl : flipbookEl;
+      const slot = scope.querySelector(`.flyer-slot[data-qid="${qId}"]`);
       if (!slot) return;
       slot.classList.add('spotlit');
       spotlightTimer = setTimeout(() => slot.classList.remove('spotlit'), 950);
@@ -1213,7 +2023,7 @@
       portalCurtain.classList.remove('show');
     }
 
-    // Delegate flyer clicks cleanly (works even on StPageFlip cloned pages!)
+    // Delegate desktop flyer clicks cleanly (works even on StPageFlip cloned pages!)
     flipbookEl.addEventListener('click', (e) => {
       const link = e.target.closest('.torn-flyer');
       if (!link) return;
@@ -1223,11 +2033,13 @@
       enterWithZoom(link);
     });
 
-    // ==================== INITIALIZE STPAGEFLIP ====================
-    (function initBook() {
-      const prog = readProgress();
+    // ==================== INITIALIZE DESKTOP BOOK & MOBILE STAPLED STACK ====================
+    function ensureDesktopBook(prog) {
+      if (pageFlip) {
+        pageFlip.update();
+        return;
+      }
       createAllBookPages(prog);
-
       pageFlip = new St.PageFlip(flipbookEl, {
         width: 386,
         height: 520,
@@ -1254,6 +2066,7 @@
 
       pageFlip.on('flip', (e) => {
         currentLeaf = e.data;
+        mobileSheet = Math.min(currentLeaf, MOBILE_TOTAL_SHEETS - 1);
         try { sessionStorage.setItem('guild_book_leaf', String(currentLeaf)); } catch (_) {}
         BookSFX.flip();
         renderRibbonIndex(readProgress());
@@ -1271,19 +2084,61 @@
       pageFlip.on('init', () => {
         renderRibbonIndex(readProgress());
       });
+    }
+
+    (function initLobby() {
+      const prog = readProgress();
+      createMobileStapleSheets(prog);
+      if (!isMobileMode()) {
+        ensureDesktopBook(prog);
+      } else {
+        renderRibbonIndex(prog);
+      }
     })();
 
+    // Seamless switch when resizing across 860px desktop <-> mobile breakpoint
+    function handleViewportSwitch() {
+      const prog = readProgress();
+      if (isMobileMode()) {
+        mobileSheet = Math.min(currentLeaf, MOBILE_TOTAL_SHEETS - 1);
+        createMobileStapleSheets(prog);
+        updateMobileStackInstant();
+      } else {
+        currentLeaf = mobileSheet;
+        ensureDesktopBook(prog);
+        if (pageFlip) {
+          pageFlip.turnToPage(currentLeaf);
+          pageFlip.update();
+        }
+      }
+      renderRibbonIndex(prog);
+    }
+
+    if (mobileMql.addEventListener) mobileMql.addEventListener('change', handleViewportSwitch);
+    else if (mobileMql.addListener) mobileMql.addListener(handleViewportSwitch);
+
     window.addEventListener('keydown', (e) => {
-      if (!pageFlip || isTransitioning) return;
-      if (e.key === 'ArrowLeft') pageFlip.flipPrev('bottom');
-      else if (e.key === 'ArrowRight') pageFlip.flipNext('bottom');
+      if (isTransitioning) return;
+      if (isMobileMode()) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          animateMobileStep(1, 0.45);
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          animateMobileStep(-1, -0.1);
+        }
+      } else if (pageFlip) {
+        if (e.key === 'ArrowLeft') pageFlip.flipPrev('bottom');
+        else if (e.key === 'ArrowRight') pageFlip.flipNext('bottom');
+      }
     });
 
     // ==================== BFCACHE BACK-BUTTON SYNC ====================
     window.addEventListener('pageshow', () => {
       resetTransition();
       syncProgressUI();
-      if (pageFlip) pageFlip.update();
+      if (isMobileMode()) updateMobileStackInstant();
+      else if (pageFlip) pageFlip.update();
     });
     window.addEventListener('focus', () => {
       if (!isTransitioning) syncProgressUI();
