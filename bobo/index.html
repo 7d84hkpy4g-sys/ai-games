@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>泡爆大冒險｜茶香列島遠征記</title>
+  <link rel="stylesheet" href="style.css?v=23" />
+</head>
+<body>
+  <div id="shell">
+    <div id="stage-frame">
+      <!-- Top Carved Walnut & Hammered Brass HUD Bar (Outside Canvas — Zero Obstruction!) -->
+      <header id="hud" hidden>
+        <!-- Left: Reactive Popo Character Crest + Hand-Painted Ruby Hearts + Live Combo Meter -->
+        <div class="hud-left">
+          <div class="hero-crest" id="hero-crest">
+            <div class="portrait-ring" id="hero-portrait-ring">
+              <img id="hero-portrait-img" src="assets/sprites/ds_idle_0.png?v=19" alt="DeepSeek" />
+            </div>
+            <div class="hero-meta">
+              <div class="hero-name-row">
+                <span class="hero-name">DeepSeek</span>
+                <span id="hero-state-tag" class="hero-state-tag">備戰</span>
+                <span id="hp-num" class="hp-num">5/5</span>
+              </div>
+              <div id="hearts" class="hearts"></div>
+            </div>
+          </div>
+
+          <div id="combo-badge" class="combo-badge" hidden>
+            <span id="combo-text">3 連爆!</span>
+            <div class="combo-track"><div id="combo-fill" class="combo-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Center: Island & Region Banner + Organic 5-Landmark Trail (Zero Grid Numbers!) -->
+        <div class="hud-center">
+          <div id="stage-ribbon" class="stage-ribbon">
+            <span id="stage-step" class="island-emblem">林</span>
+            <div class="ribbon-body">
+              <div class="ribbon-top">
+                <span id="world-label" class="world-pill">微風茶果島</span>
+                <span id="stage-name" class="ribbon-title">晨露果林</span>
+              </div>
+              <div id="mini-route" class="mini-route" title="本島探險路線"></div>
+            </div>
+            <div id="remain-box" class="remain-box">
+              <span class="remain-lbl">剩餘</span>
+              <strong id="remain-val">4</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Carved Parchment Score Plaque + Hammered Brass Buttons -->
+        <div class="hud-right">
+          <div class="score-plaque">
+            <div class="score-main">
+              <span class="plaque-lbl">分數</span>
+              <strong id="score-val">0</strong>
+            </div>
+            <div class="score-sub">
+              <span>最高連爆</span>
+              <b id="best-chain-val">×0</b>
+            </div>
+          </div>
+          <div class="hud-btns">
+            <button id="btn-map" class="brass-btn accent" title="手繪島嶼地圖">地圖</button>
+            <button id="btn-keys" class="brass-btn" title="按鍵設定">按鍵</button>
+            <button id="btn-mute" class="brass-btn" title="音效開關">音效</button>
+            <button id="btn-pause" class="brass-btn" title="暫停 (P / Esc)">暫停</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 100% Unobstructed Hand-Painted Playfield -->
+      <div id="play-area">
+        <canvas id="game" width="960" height="640"></canvas>
+
+        <!-- Compact Parchment Speech Toast -->
+        <div id="bark" class="bark" hidden></div>
+
+        <!-- Storybook Key-Art Title Screen -->
+        <div id="title-screen" class="overlay title-overlay">
+          <div class="storybook-card title-card">
+            <div class="filigree-frame"></div>
+            <div class="card-corner tl"></div><div class="card-corner tr"></div>
+            <div class="card-corner bl"></div><div class="card-corner br"></div>
+
+            <div class="title-showcase">
+              <div class="sc-char">
+                <img class="sc-boss left" src="assets/sprites/boss_kettle.png?v=6" alt="蒸氣茶壺王" />
+                <span class="sc-cap">沸騰銅堡・茶壺王</span>
+              </div>
+              <div class="sc-char hero">
+                <div class="hero-halo"></div>
+                <img class="sc-hero" src="assets/sprites/ds_victory.png?v=19" alt="DeepSeek" />
+                <span class="sc-cap hero">主角・DeepSeek</span>
+              </div>
+              <div class="sc-char">
+                <img class="sc-boss right" src="assets/sprites/boss_whale.png?v=6" alt="浴缸塞子巨鯨" />
+                <span class="sc-cap">金塞漩渦・巨鯨</span>
+              </div>
+            </div>
+
+            <div class="eyebrow-ribbon">茶香列島遠征記 ・ 兩座奇幻島嶼 ・ 實地拾取古代技能核</div>
+            <h1 class="game-title">泡爆<span>大冒險</span></h1>
+            <div class="title-en">POP-POP QUEST</div>
+            <p class="subtitle">晨露泉水一夜乾涸！跨越微風茶果島與沉沒古茶嶼，奪回整座島的陽光與泉水！</p>
+
+            <div class="title-actions">
+              <button id="btn-start" class="btn-primary">展開遠征</button>
+              <button id="btn-title-map" class="btn-wood">島嶼地圖</button>
+              <button id="btn-title-keys" class="btn-wood">按鍵設定</button>
+            </div>
+
+            <div id="title-controls-note" class="controls-note"></div>
+          </div>
+        </div>
+
+        <!-- Living Atlas Travel Interlude (Unhurried Island-to-Island Story Journey!) -->
+        <div id="travel-screen" class="overlay" hidden>
+          <div class="storybook-card travel-card">
+            <div class="filigree-frame"></div>
+            <div class="travel-head">
+              <span id="tv-badge" class="eyebrow-ribbon" style="margin-bottom:0;">旅途日誌 ・ 區域解放</span>
+              <div id="tv-route-title" class="tv-route-title">微風茶果島 ▸ 紅傘菇谷</div>
+            </div>
+
+            <div class="atlas-stage travel-atlas">
+              <img class="atlas-bg" src="assets/bg/world_map.jpg?v=15" alt="茶香列島航圖" />
+              <svg class="atlas-paths" viewBox="0 0 1000 562" preserveAspectRatio="none">
+                <path d="M 118 228 Q 240 245 365 182 T 585 142 T 735 162 T 862 142" fill="none" stroke="rgba(43,26,20,0.55)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 118 228 Q 240 245 365 182 T 585 142 T 735 162 T 862 142" fill="none" stroke="#fff2b2" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 845 190 C 800 315 260 320 140 412" fill="none" stroke="rgba(125,245,255,0.68)" stroke-width="4" stroke-dasharray="6 10" />
+                <path d="M 140 412 Q 255 442 365 412 T 545 418 T 682 415 T 845 422" fill="none" stroke="rgba(8,26,42,0.72)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 140 412 Q 255 442 365 412 T 545 418 T 682 415 T 845 422" fill="none" stroke="#80f7ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 12" />
+              </svg>
+              <div class="atlas-biome-tag w1">微風茶果島</div>
+              <div class="atlas-biome-tag w2">沉沒古茶嶼</div>
+              <div id="tv-pins" class="atlas-pins"></div>
+              <div id="tv-avatar" class="atlas-avatar travel-hop">
+                <img src="assets/sprites/ds_walk_2.png?v=19" alt="DeepSeek 行進中" />
+              </div>
+            </div>
+
+            <div class="travel-journal">
+              <div class="journal-body">
+                <div class="journal-title-row">
+                  <span id="tv-island-pill" class="world-pill dark">微風茶果島</span>
+                  <h3 id="tv-region-name">紅傘菇谷</h3>
+                  <span id="tv-skill-hint" class="tv-skill-hint" hidden>區域內可拾取古代技能核！</span>
+                </div>
+                <p id="tv-story" class="journal-story"></p>
+              </div>
+              <button id="btn-travel-go" class="btn-primary tv-go">出發前往（空白鍵）</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Hand-Painted Island Map Modal -->
+        <div id="map-screen" class="overlay" hidden>
+          <div class="storybook-card map-card">
+            <div class="filigree-frame"></div>
+            <div class="map-head">
+              <div>
+                <div class="eyebrow-ribbon" style="margin-bottom:3px;">茶香列島手繪探險圖誌</div>
+                <h2>島嶼地圖</h2>
+              </div>
+              <div class="map-progress-pill" id="map-progress-pill">已解放區域 0 / 10</div>
+              <button id="btn-map-close" class="brass-btn">關閉</button>
+            </div>
+
+            <div class="atlas-stage" id="atlas-stage">
+              <img class="atlas-bg" src="assets/bg/world_map.jpg?v=15" alt="兩座島嶼探險地圖" />
+              <svg class="atlas-paths" viewBox="0 0 1000 562" preserveAspectRatio="none">
+                <path d="M 118 228 Q 240 245 365 182 T 585 142 T 735 162 T 862 142" fill="none" stroke="rgba(43,26,20,0.6)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 118 228 Q 240 245 365 182 T 585 142 T 735 162 T 862 142" fill="none" stroke="#fff2b2" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 845 190 C 800 315 260 320 140 412" fill="none" stroke="rgba(125,245,255,0.65)" stroke-width="4" stroke-dasharray="6 10" />
+                <path d="M 140 412 Q 255 442 365 412 T 545 418 T 682 415 T 845 422" fill="none" stroke="rgba(8,26,42,0.75)" stroke-width="7" stroke-linecap="round" stroke-dasharray="10 12" />
+                <path d="M 140 412 Q 255 442 365 412 T 545 418 T 682 415 T 845 422" fill="none" stroke="#80f7ff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 12" />
+              </svg>
+              <div class="atlas-biome-tag w1">微風茶果島</div>
+              <div class="atlas-biome-tag w2">沉沒古茶嶼</div>
+              <div id="atlas-pins" class="atlas-pins"></div>
+              <div id="atlas-avatar" class="atlas-avatar">
+                <img src="assets/sprites/ds_victory.png?v=19" alt="DeepSeek 位置" />
+              </div>
+            </div>
+
+            <div class="map-preview-bar" id="map-preview-bar">
+              <div class="map-preview-info">
+                <span id="mp-step" class="island-emblem">林</span>
+                <div>
+                  <div class="mp-title-row">
+                    <strong id="mp-name">微風茶果島・晨露果林</strong>
+                    <span id="mp-status" class="mp-status">尚未解放</span>
+                  </div>
+                  <p id="mp-sub" class="mp-sub"></p>
+                </div>
+              </div>
+              <button id="btn-map-play" class="btn-primary mp-go">前往此區</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Remapping Modal -->
+        <div id="keys-screen" class="overlay" hidden>
+          <div class="storybook-card modal-card keys-card">
+            <div class="filigree-frame"></div>
+            <div class="card-corner tl"></div><div class="card-corner tr"></div>
+            <div class="card-corner bl"></div><div class="card-corner br"></div>
+            <div class="eyebrow-ribbon">自訂鍵盤操作 ・ 自動存檔</div>
+            <h2>按鍵設定</h2>
+            <p id="keys-status" class="modal-sub">點擊任一動作按鈕，再按下你想綁定的新鍵（Esc 取消）。</p>
+            <div id="keys-list" class="keys-list"></div>
+            <div class="preset-row">
+              <button id="preset-wasd" class="preset-btn">預設：WASD + 空白鍵 + J</button>
+              <button id="preset-arcade" class="preset-btn">街機派：方向鍵 + Z 跳 + X 吐泡</button>
+            </div>
+            <div class="title-actions" style="margin-top: 14px;">
+              <button id="btn-keys-done" class="btn-primary">完成並套用</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause / Game Over / Victory Overlay -->
+        <div id="result-screen" class="overlay" hidden>
+          <div class="storybook-card modal-card result-card">
+            <div class="filigree-frame"></div>
+            <div class="card-corner tl"></div><div class="card-corner tr"></div>
+            <div class="card-corner bl"></div><div class="card-corner br"></div>
+            <div id="res-eyebrow" class="eyebrow-ribbon">暫停中</div>
+            <h2 id="res-title">稍作喘息</h2>
+            <p id="res-desc" class="modal-sub"></p>
+            <div id="res-stats" class="res-stats"></div>
+            <div id="res-actions" class="title-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Dedicated Bar: Sculpted Boss Crest + 3-Socket In-World Skill Dock + Active Buffs -->
+      <footer id="footer-bar" hidden>
+        <div id="boss-bar" class="boss-crest" hidden>
+          <div class="boss-portrait-ring" id="boss-portrait-ring">
+            <img id="boss-portrait-img" src="assets/sprites/boss_kettle.png?v=6" alt="BOSS" />
+          </div>
+          <div class="boss-body">
+            <div class="boss-head">
+              <span id="boss-name" class="boss-name">蒸氣茶壺王</span>
+              <span id="boss-phase" class="boss-phase-tag">PHASE 1</span>
+              <span class="armor-tag">護甲：僅反擊泡泡破防</span>
+              <span id="boss-move" class="boss-move">蓄力警戒</span>
+              <span id="boss-hp-text" class="boss-hp-text">120 / 120</span>
+            </div>
+            <div class="boss-track">
+              <div id="boss-trail" class="boss-trail"></div>
+              <div id="boss-fill" class="boss-fill"></div>
+              <div class="boss-ticks"></div>
+              <div class="boss-notch" title="狂暴階段門檻"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="key-strip" class="key-strip"></div>
+
+        <!-- 3-Socket Physical Skill Core Rack (Lights up as you PICK UP skills in-world!) + Buffs -->
+        <div id="item-dock" class="item-dock">
+          <div id="skill-rack" class="skill-rack" title="探索島嶼實地拾取古代技能核（可全部疊加）"></div>
+          <div id="buff-slots" class="buff-slots"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/audio.js?v=23"></script>
+  <script src="js/levels.js?v=23"></script>
+  <script src="js/art.js?v=23"></script>
+  <script src="js/game.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
+</body>
+</html>

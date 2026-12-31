@@ -5,10 +5,10 @@
 
 **[🏰 進入冒險者公會布告欄大廳（線上直玩）](https://7d84hkpy4g-sys.github.io/ai-games/)**
 
-`📜 現行委託：6 件` &nbsp;·&nbsp; `🌐 免下載即開即玩` &nbsp;·&nbsp; `⚡ GitHub Pages`
+`📜 現行委託：7 件` &nbsp;·&nbsp; `🌐 免下載即開即玩` &nbsp;·&nbsp; `⚡ GitHub Pages`
 
-> *「推開吱呀作響的木門，告示板上已經釘滿六張散發不祥氣息的羊皮紙——*
-> *守白飯、打黑心輪盤、當爆刺河豚、逃離十個昨天、拔刀斬神鯨，還是坐鎮工坊把大軍通通彈進深淵？」*
+> *「推開吱呀作響的木門，告示板上已經釘滿七張散發不祥氣息的羊皮紙——*
+> *守白飯、打黑心輪盤、當爆刺河豚、逃離十個昨天、拔刀斬神鯨、坐鎮深淵工坊，還是幫小鯨娘吐泡橫掃茶香列島？」*
 >
 > *Welcome, traveler. Pick a quest below and jump straight in — no downloads required.*
 
@@ -123,6 +123,34 @@
       </div>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <div align="center">
+        <img src="bobo/assets/sprites/boss_kettle.png" width="54" alt="蒸氣茶壺王" />
+        <img src="bobo/assets/sprites/ds_victory.png" width="60" alt="DeepSeek" />
+        <img src="bobo/assets/sprites/boss_whale.png" width="62" alt="浴缸塞子巨鯨" />
+        <h3>🫧 委託 #07｜泡爆大冒險：茶香列島遠征記</h3>
+        <sub><b>POP-POP QUEST — Storybook Bubble Platformer</b></sub><br/><br/>
+        <code>🫧 泡泡龍動作</code> <code>🏝️ 雙島 10 區</code> <code>👑 雙 BOSS</code>
+      </div>
+      <br/>
+      跟隨小鯨娘 <b>DeepSeek</b> 吐泡困怪、躍泡連爆，實地拾取<b>保齡／閃電／磁力</b>三大古代泡泡核，跨過微風茶果島與沉沒古茶嶼轟飛茶壺王與塞子巨鯨！
+      <br/><br/>
+      <div align="center">
+        <a href="https://7d84hkpy4g-sys.github.io/ai-games/bobo/"><b>🚪 直接開玩</b></a> &nbsp;｜&nbsp;
+        <a href="./bobo/README.md">📖 查看列島遠征卷軸</a>
+      </div>
+    </td>
+    <td width="50%" valign="middle" align="center">
+      <br/>
+      <h3>🪶 委託 #08｜懸賞席位空缺中</h3>
+      <sub><b>Next Quest Coming Soon…</b></sub><br/><br/>
+      <code>📜 公會書記官撰稿中</code>
+      <br/><br/>
+      <sub>布告欄與破舊懸賞手札隨時準備好釘上更多奇想小遊戲！</sub>
+      <br/><br/>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -137,9 +165,10 @@
 | **#04** | [**昨天的我想殺我（ECHO）**](./snake/README.md) | 時空迴圈生存 · 1P | 15 秒收集能量、最多 9 個過去分身重播追殺、無敵衝刺 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/snake/) |
 | **#05** | [**深海一桿：拋天狂斬**](./fishing/README.md) | 浮世繪釣魚斬擊 · 1P | 下潛滿網＋拋天居合連斬、5 大海域霸主、25 種圖鑑稱號 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/fishing/) |
 | **#06** | [**迷宮陷阱師：深淵工坊**](./trap/README.md) | 物理機關塔防 · 1P | 即時改道建迷宮、7 種物理陷阱深淵秒殺、4 座地牢＋無盡突變 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/trap/) |
+| **#07** | [**泡爆大冒險：茶香列島遠征記**](./bobo/README.md) | 泡泡龍平台冒險 · 1P | 吐泡連爆＋躍泡彈跳、3 枚可疊加古代技能核、雙島 10 區雙 BOSS | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/bobo/) |
 
 ---
 
 <div align="center">
-<sub>⚔️ 祝你好運，冒險者——願你守住白飯、開出空包、貼身爆刺、甩開昨天、斬破神鯨，再把整批巨魔全彈進深淵！</sub>
+<sub>⚔️ 祝你好運，冒險者——願你守住白飯、開出空包、貼身爆刺、甩開昨天、斬破神鯨、彈飛巨魔，再把茶香列島的陽光一口氣泡爆奪回！</sub>
 </div>
