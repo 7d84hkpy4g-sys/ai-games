@@ -426,11 +426,37 @@
       ]);
     },
     onGameOver(eng) {
-      showResult('體力耗盡', 'DeepSeek 被強敵打暈了', '提示：按著跳躍鍵落到空泡泡上可躍空閃招；對 BOSS 需包住火球／水砲或小怪撞破反砸！', eng, [
-        { label: '從本區再戰', primary: true, fn: () => { resultScreen.hidden = true; heroCrestEl.classList.remove('hurt'); eng.player.hp = 5; lastHp = 5; eng.mode = 'play'; eng.loadStage(eng.stageIdx, false); } },
-        { label: '島嶼地圖', fn: () => { resultScreen.hidden = true; openMapModal(false); } },
-        { label: '返回首頁', fn: () => backToTitle() }
-      ]);
+      const worldNum = eng.stage ? eng.stage.world : 1;
+      const islandStartIdx = Math.max(0, window.LEVEL_DATA.STAGES.findIndex(s => s.world === worldNum));
+      const startSt = window.LEVEL_DATA.STAGES[islandStartIdx];
+      showResult(
+        '體力耗盡',
+        'DeepSeek 被強敵打暈了',
+        `遠征失敗！將退回本島起點「${startSt.island}・${startSt.name}」重新挑戰（提示：按著跳躍落空泡可躍空閃招；對 BOSS 需包住火球／水砲或小怪反砸）。`,
+        eng,
+        [
+          {
+            label: `從「${startSt.name}」重來`,
+            primary: true,
+            fn: () => {
+              resultScreen.hidden = true;
+              returnToPauseAfterModal = false;
+              prevModeBeforeModal = null;
+              heroCrestEl.classList.remove('hurt');
+              eng.player.hp = 5;
+              eng.player.bootsTimer = 0;
+              eng.player.candyTimer = 0;
+              eng.player.shroomTimer = 0;
+              lastHp = 5;
+              lastHudSig = '';
+              eng.mode = 'play';
+              eng.loadStage(islandStartIdx, false);
+            }
+          },
+          { label: '島嶼地圖', fn: () => { resultScreen.hidden = true; openMapModal(false); } },
+          { label: '返回首頁', fn: () => backToTitle() }
+        ]
+      );
     },
     onVictory(eng) {
       markStageCleared('drain_whirlpool');

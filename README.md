@@ -3,9 +3,9 @@
 # ⚔️ AI Games 冒險者公會委託板
 ### *Adventurer's Guild Quest Board — Browser-Playable Mini-Games*
 
-**[🏰 進入冒險者公會布告欄大廳（線上直玩）](https://7d84hkpy4g-sys.github.io/ai-games/)**
+**[📖 翻開冒險者公會破舊懸賞手札（線上直玩）](https://7d84hkpy4g-sys.github.io/ai-games/)**
 
-`📜 現行委託：7 件` &nbsp;·&nbsp; `🌐 免下載即開即玩` &nbsp;·&nbsp; `⚡ GitHub Pages`
+`📜 現行委託：7 件` &nbsp;·&nbsp; `📖 桌面翻頁手札 / 📱 手機釘裝紙疊` &nbsp;·&nbsp; `🌐 免下載即開即玩`
 
 > *「推開吱呀作響的木門，告示板上已經釘滿七張散發不祥氣息的羊皮紙——*
 > *守白飯、打黑心輪盤、當爆刺河豚、逃離十個昨天、拔刀斬神鯨、坐鎮深淵工坊，還是幫小鯨娘吐泡橫掃茶香列島？」*
