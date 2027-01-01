@@ -449,7 +449,7 @@
     .p-roulette { background: radial-gradient(circle at 50% 48%, #183229 0%, #0b1411 88%); }
     .p-puff { background: linear-gradient(180deg, #17899c 0%, #0c3d59 60%, #071933 100%); }
     .p-echo { background: linear-gradient(180deg, #191e47 0%, #0b0f2a 100%); }
-    .p-fishing { background: linear-gradient(180deg, #9a3412 0%, #ea580c 42%, #194d6b 62%, #0a1f33 100%); }
+    .p-fishing { background: linear-gradient(180deg, rgba(13, 17, 23, 0.25), rgba(10, 22, 34, 0.84)), url('fishing/assets/bg/bg_bamboo.jpg') center/cover no-repeat; }
     .p-trap { background: linear-gradient(180deg, #271f1a 0%, #1c1512 62%, #4a170c 100%); }
     .p-bobo { background: linear-gradient(180deg, rgba(16, 46, 56, 0.18), rgba(11, 28, 38, 0.82)), url('bobo/assets/bg/world1_orchard.jpg') center/cover no-repeat; }
 
@@ -465,6 +465,10 @@
     .mini-bobo { display: flex; align-items: flex-end; justify-content: center; width: 100%; padding: 3px 2px; z-index: 2; }
     .mini-bobo img.b { width: 32%; max-width: 42px; height: auto; filter: drop-shadow(0 4px 6px #000); }
     .mini-bobo img.h { width: 40%; max-width: 54px; height: auto; margin: 0 -6px; z-index: 3; filter: drop-shadow(0 4px 7px #000); }
+
+    .mini-fish { display: flex; align-items: flex-end; justify-content: center; width: 100%; padding: 3px 2px; z-index: 2; }
+    .mini-fish img.hero { width: 44%; max-width: 58px; height: auto; margin-right: -8px; z-index: 3; filter: drop-shadow(0 4px 7px #000); }
+    .mini-fish img.whale { width: 56%; max-width: 74px; height: auto; margin-bottom: 6px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85)); }
 
     .mini-svg { width: 90%; height: auto; z-index: 2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.78)); }
 
@@ -1259,21 +1263,16 @@
         players: '1P',
         dye: 'dye-fishing',
         pClass: 'p-fishing',
-        curtainBg: 'radial-gradient(circle at 50% 42%, #8c2d0f 0%, #091d30 80%)',
+        curtainBg: 'radial-gradient(circle at 50% 42%, #4a154b 0%, #09131f 80%)',
         title: '深海一桿',
-        hook: '深海滿網・拋天拔刀狂斬',
-        spec: '5大海域 · 25種圖鑑',
-        stamp: '深淵制霸',
+        hook: '直潛五境・居合斬破星海神鯨',
+        spec: '1200m五異界 · 30圖鑑 · 3流派',
+        stamp: '星海無雙',
         art: `
-          <svg class="mini-svg" viewBox="0 0 280 120" aria-hidden="true">
-            <circle cx="148" cy="42" r="28" fill="#fde047" opacity="0.9"/>
-            <g transform="translate(156,42) rotate(-14)">
-              <path d="M-40 4 Q-16 -20 18 -15 Q40 -11 45 2 Q36 18 3 18 Q-22 18 -40 4 Z" fill="#f59e0b" stroke="#08264a" stroke-width="3"/>
-              <path d="M-38 4 L-56 -9 L-48 4 L-54 15 Z" fill="#d97706" stroke="#08264a" stroke-width="2.4"/>
-            </g>
-            <path d="M44 74 Q146 10 248 22" fill="none" stroke="#fffbeb" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M0 90 Q34 76 68 90 T136 90 T204 90 T280 90 L280 120 L0 120 Z" fill="#194d6b" stroke="#f7e3c0" stroke-width="2"/>
-          </svg>`
+          <div class="mini-fish">
+            <img class="hero" src="fishing/assets/sprites/hero_slash.png" alt="居合釣客" />
+            <img class="whale" src="fishing/assets/fish/boss_cosmic_whale.png" alt="星海黃金神鯨王" />
+          </div>`
       },
       {
         id: 'trap',
@@ -1433,16 +1432,26 @@
       } catch (_) {}
 
       try {
-        const raw = localStorage.getItem('sunset_cast_save_v1');
+        const rawV3 = localStorage.getItem('sunset_cast_chronicles_v3');
+        const rawV1 = !rawV3 ? localStorage.getItem('sunset_cast_save_v1') : null;
+        const raw = rawV3 || rawV1;
         if (raw) {
           const r = JSON.parse(raw);
           const dep = Math.round(Number(r.bestDepth || 0));
           const dex = r.dex ? Object.keys(r.dex).length : 0;
-          if (dep > 0 || dex > 0 || Number(r.castsCount || 0) > 0) {
+          const seals = Array.isArray(r.seals) ? r.seals.length : 0;
+          const totalDex = rawV3 ? 30 : 25;
+          if (dep > 0 || dex > 0 || seals > 0 || Number(r.castsCount || 0) > 0) {
             p.fishing.played = true;
-            p.fishing.cleared = Boolean(r.victoryShown || (r.dex && r.dex.whale));
-            if (dex >= 10) goldHint = true;
-            p.fishing.text = `${dep}m · 圖鑑 ${dex}/25`;
+            p.fishing.cleared = Boolean(
+              r.victoryShown ||
+              (r.dex && (r.dex.boss_cosmic_whale || r.dex.whale)) ||
+              (Array.isArray(r.seals) && r.seals.includes('void'))
+            );
+            if (dex >= 10 || seals >= 2 || dep >= 390) goldHint = true;
+            p.fishing.text = seals > 0
+              ? `${dep}m · ${seals}印 · ${dex}/${totalDex}`
+              : `${dep}m · 圖鑑 ${dex}/${totalDex}`;
           }
         }
       } catch (_) {}

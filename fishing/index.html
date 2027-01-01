@@ -3,44 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>深海一桿：拋天狂斬 | 浮世繪居合漁師</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>深海一桿：秘境居合錄</title>
+  <link rel="stylesheet" href="style.css?v=27" />
 </head>
-<body>
+<body data-realm="bamboo">
   <canvas id="gameCanvas"></canvas>
 
-  <!-- 頂部和風浮世繪 HUD（零遮擋、開門即甩） -->
-  <div class="top-hud">
+  <!-- 頂部極簡玄墨金線 HUD -->
+  <header class="top-hud">
     <div class="hud-left-group">
-      <div class="lacquer-pill gold-pill" title="目前持有小判金">
+      <div class="obsidian-pill gold-pill">
         <span class="hanko-badge">兩</span>
         <span id="uiGold">0</span>
       </div>
-      <div id="titlePill" class="lacquer-pill title-pill" title="目前漁師稱號與被動加成">
-        <span id="uiTitleName">見習漁夫</span>
-      </div>
-      <div id="questPill" class="quest-pill" title="進行中的漁師懸賞令">
-        <div class="quest-top">
-          <span class="quest-tag">懸賞</span>
-          <span id="uiQuestText">載入懸賞中…</span>
-          <span id="uiQuestReward" class="quest-reward">+100兩</span>
+
+      <button id="btnRealmPill" class="obsidian-pill realm-pill">
+        <span id="uiRealmDot" class="realm-dot"></span>
+        <div class="realm-pill-text">
+          <span id="uiRealmName">緋紅竹林</span>
         </div>
-        <div class="quest-bar-track">
-          <div id="uiQuestBar" class="quest-bar-fill" style="width: 0%"></div>
+      </button>
+
+      <div id="questPill" class="quest-pill">
+        <div class="ms-top">
+          <span class="ms-tag">懸賞</span>
+          <span id="uiQuestText"></span>
+          <span id="uiQuestReward" class="ms-reward">+90兩</span>
+        </div>
+        <div class="ms-track">
+          <div id="uiQuestBar" class="ms-fill" style="width: 0%"></div>
         </div>
       </div>
     </div>
 
     <div class="hud-right-group">
-      <button id="btnDex" class="lacquer-btn" title="浮世繪海洋圖鑑與稱號">
+      <button id="btnStyleQuick" class="obsidian-pill style-pill">
+        <span class="style-dot"></span>
+        <span id="uiStyleName">疾風一閃流</span>
+      </button>
+      <button id="btnDex" class="obsidian-btn">
         <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           <path d="M9 7h6M9 11h6"/>
         </svg>
-        <span id="uiDexCount">0/25</span>
+        <span id="uiDexCount">0/30</span>
       </button>
-      <button id="btnMute" class="lacquer-btn icon-only" title="快速靜音切換" aria-label="音效開關">
+      <button id="btnTrophy" class="obsidian-btn">
+        <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+          <path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+        </svg>
+        <span id="uiSealCount">0/5</span>
+      </button>
+      <button id="btnMute" class="obsidian-btn icon-only" aria-label="音效開關">
         <svg id="iconSoundOn" class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
@@ -52,74 +68,72 @@
           <line x1="17" y1="9" x2="23" y2="15"/>
         </svg>
       </button>
-      <button id="btnSettings" class="lacquer-btn icon-only" title="設定與戰績" aria-label="設定">
+      <button id="btnSettings" class="obsidian-btn icon-only" aria-label="設定">
         <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- 動態海域奇象橫幅（奇象降臨時顯示） -->
+  <!-- 動態海域奇象橫幅 -->
   <div id="eventBanner" class="event-banner hidden">
     <span id="uiEventBadge" class="hanko-badge">金潮</span>
-    <span id="uiEventText">黃金大潮降臨・黃金魚機率 ×3！</span>
+    <span id="uiEventText">黃金大潮</span>
   </div>
 
-  <!-- 空中斬意氣力條（空中斬擊階段顯示，滿氣觸發「奧義・斷海一閃」） -->
+  <!-- 空中斬意氣力條 -->
   <div id="spiritHud" class="spirit-hud hidden">
-    <span class="hanko-badge">斬意</span>
-    <div class="spirit-track">
-      <div id="uiSpiritBar" class="spirit-fill" style="width: 0%"></div>
+    <span id="uiSpiritSeal" class="hanko-badge">疾風</span>
+    <div class="spirit-body">
+      <div class="spirit-top-row">
+        <span id="uiSpiritUlt">斷海一閃</span>
+        <span id="uiSpiritLabel" class="spirit-label">0%</span>
+      </div>
+      <div class="spirit-track">
+        <div id="uiSpiritBar" class="spirit-fill" style="width: 0%"></div>
+      </div>
     </div>
-    <span id="uiSpiritLabel" class="spirit-label">0%</span>
   </div>
 
-  <!-- 霸主多刀破防血條（空中出現海域霸主時顯示） -->
+  <!-- 霸主多刀血條 -->
   <div id="bossBar" class="boss-bar hidden">
-    <div class="boss-bar-top">
-      <span id="uiBossName">海域霸主</span>
-      <span id="uiBossHp">剩餘 5 刀</span>
-    </div>
-    <div class="boss-track">
-      <div id="uiBossFill" class="boss-fill" style="width: 100%"></div>
+    <img id="uiBossImg" class="boss-thumb" src="assets/fish/boss_moon_swordfish.png" alt="" />
+    <div class="boss-bar-body">
+      <div class="boss-bar-top">
+        <span id="uiBossName">月影劍魚王</span>
+        <span id="uiBossHp">5</span>
+      </div>
+      <div class="boss-track">
+        <div id="uiBossFill" class="boss-fill" style="width: 100%"></div>
+      </div>
     </div>
   </div>
 
-  <!-- 右側常駐水墨深度尺＋上鉤魚簍容量 -->
+  <!-- 右側極簡深度尺（零斷層劇透） -->
   <aside id="depthRuler" class="depth-ruler">
     <div class="ruler-end">0m</div>
     <div class="ruler-body">
       <div id="rulerFill" class="ruler-fill" style="height: 0%"></div>
-      <!-- 五大海域分界刻度 -->
-      <div class="ruler-tick" style="top: 10.5%" title="100m 珊瑚鳥居"></div>
-      <div class="ruler-tick" style="top: 23.7%" title="225m 幽藍龍淵"></div>
-      <div class="ruler-tick" style="top: 39.5%" title="375m 赤炎海溝"></div>
-      <div class="ruler-tick" style="top: 57.9%" title="550m 失落龍宮"></div>
-      <!-- 紅印深度標記 -->
+      <div id="rulerLimitLine" class="ruler-limit" style="top: 16.25%"></div>
       <div id="rulerMarker" class="ruler-marker" style="top: 0%">
-        <span id="uiDepthTag" class="ruler-tag">0m・陽光淺海</span>
+        <span id="uiDepthTag" class="ruler-tag">0m</span>
       </div>
     </div>
-    <div class="ruler-end">950m</div>
+    <div class="ruler-end">深</div>
     <div id="capacityBadge" class="capacity-badge hidden">
-      <span class="cap-lbl">魚簍</span>
-      <span id="uiCapacity">0/15</span>
+      <span id="uiCapacity">0/16</span>
     </div>
+    <div id="mechanicBuffBadge" class="mech-badge hidden"></div>
   </aside>
 
-  <!-- 動作階段動態小提示 -->
-  <div id="phaseHint" class="phase-hint hidden"></div>
-
-  <!-- 首次開門和風標題輕提示（點擊海面即刻開釣並消失） -->
+  <!-- 極簡開門標題（純作品名，零說明） -->
   <div id="castPrompt" class="cast-prompt">
     <div class="cast-title-wrap">
       <span class="title-seal">居合</span>
-      <h1 class="cast-title">深海一桿：拋天狂斬</h1>
+      <h1 class="cast-title">深海一桿：秘境居合錄</h1>
     </div>
-    <div class="cast-pill">點擊海面，即刻揮桿</div>
-    <div class="cast-micro">下潛閃魚 ➔ 上拉滿網 ➔ 拋天連斬發動「奧義・斷海一閃」！</div>
   </div>
 
   <!-- 空中斬擊毛筆連擊計數 -->
@@ -128,88 +142,137 @@
     <div class="sky-combo-lbl">連 斬 ！</div>
   </div>
 
-  <!-- 不阻塞收穫小卷軸（帶評級紅印「極／優／良」） -->
+  <!-- 不阻塞收穫小卷軸 -->
   <div id="castSummary" class="cast-summary hidden">
     <span id="summarySeal" class="hanko-badge summary-seal">極</span>
     <span id="summaryText"></span>
   </div>
 
-  <!-- 新圖鑑／懸賞達標／稱號晉升慶祝條 -->
+  <!-- 新圖鑑／異界突破／奪印慶祝條（固定於安全中下位，絕不與標題或霸主血條碰撞） -->
   <div id="discoveryToast" class="discovery-toast hidden"></div>
 
-  <!-- 底部黑漆鑲金升級木牌列（僅在船面待機出現，絕不遮擋海面） -->
+  <!-- 待機底部「一鍵瞬升鍛造列」（開釣自動淡出，零視窗障礙、超爽即時強化循環！） -->
   <div id="upgradeBar" class="upgrade-bar">
     <div id="upgradeList" class="upgrade-list"></div>
   </div>
 
-  <!-- 浮世繪海洋圖鑑與稱號手札 -->
-  <div id="dexModal" class="modal-backdrop hidden">
-    <div class="washi-modal dex-book">
+  <!-- ==================== 面板 ①：深淵圖誌 ==================== -->
+  <div id="atlasModal" class="modal-backdrop hidden">
+    <div class="atelier-modal atlas-modal">
       <div class="modal-header">
         <div>
-          <h2>浮世繪深海漁師圖鑑</h2>
-          <p id="dexStats">已登錄 0 / 25 種奇異生物・最深紀錄 0m</p>
+          <span class="modal-eyebrow">ABYSS CHRONICLE</span>
+          <h2>深淵圖誌</h2>
         </div>
-        <button id="btnCloseDex" class="modal-close" aria-label="關閉">✕</button>
+        <button class="modal-close" aria-label="關閉">✕</button>
       </div>
-      <!-- 稱號里程碑被動加成條 -->
+      <div id="atlasGrid" class="atlas-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 面板 ②：居合流派 ==================== -->
+  <div id="stylesModal" class="modal-backdrop hidden">
+    <div class="atelier-modal styles-modal">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">IAIDO ARTS</span>
+          <h2>居合流派</h2>
+        </div>
+        <button class="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div id="stylesGrid" class="styles-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 面板 ③：萬魚圖鑑 ==================== -->
+  <div id="dexModal" class="modal-backdrop hidden">
+    <div class="atelier-modal dex-modal">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">BESTIARY</span>
+          <h2>萬魚圖鑑</h2>
+          <p id="dexStats">0 / 30</p>
+        </div>
+        <button class="modal-close" aria-label="關閉">✕</button>
+      </div>
       <div id="titleTrack" class="title-track"></div>
+      <div id="dexTabs" class="dex-tabs"></div>
       <div id="dexGrid" class="dex-grid"></div>
     </div>
   </div>
 
-  <!-- 和風設定與戰績卷軸 -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="washi-modal settings-book">
+  <!-- ==================== 面板 ④：戰利品壁架 ==================== -->
+  <div id="trophyModal" class="modal-backdrop hidden">
+    <div class="atelier-modal trophy-modal">
       <div class="modal-header">
         <div>
-          <h2>漁師手札・設定與戰績</h2>
-          <p>調整和風音景、檢視生涯紀錄或重置存檔</p>
+          <span class="modal-eyebrow">TROPHY HALL</span>
+          <h2>戰利品壁架</h2>
         </div>
-        <button id="btnCloseSettings" class="modal-close" aria-label="關閉">✕</button>
+        <button class="modal-close" aria-label="關閉">✕</button>
+      </div>
+      <div class="trophy-section-title">深淵印璽</div>
+      <div id="sealRack" class="seal-rack"></div>
+      <div class="trophy-section-title">巨魚標本</div>
+      <div id="trophyWall" class="trophy-wall"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 面板 ⑤：設定與戰績 ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="atelier-modal settings-modal">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">SYSTEM</span>
+          <h2>設定與戰績</h2>
+        </div>
+        <button class="modal-close" aria-label="關閉">✕</button>
       </div>
 
       <div class="settings-section">
         <div class="setting-row">
           <div>
-            <div class="setting-title">斬擊與水花音效</div>
-            <div class="setting-desc">居合拔刀、連斬、太鼓與上鉤音效</div>
+            <div class="setting-title">音效</div>
           </div>
           <button id="btnToggleSfx" class="toggle-btn on">開啟</button>
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-title">和風古箏配樂與海浪環境音</div>
-            <div class="setting-desc">日本五聲音階古箏旋律與潛水低通浪聲</div>
+            <div class="setting-title">配樂與環境音</div>
           </div>
           <button id="btnToggleBgm" class="toggle-btn on">開啟</button>
+        </div>
+        <div class="setting-row showcase-row">
+          <div>
+            <div class="setting-title">鑑賞模式</div>
+          </div>
+          <button id="btnToggleShowcase" class="toggle-btn">關閉</button>
         </div>
       </div>
 
       <div id="careerStats" class="career-stats"></div>
 
       <div class="settings-footer">
-        <button id="btnResetSave" class="danger-btn">重置所有存檔進度</button>
+        <button id="btnResetSave" class="danger-btn">重置存檔</button>
       </div>
     </div>
   </div>
 
-  <!-- 深淵制霸・通關賀捲（首次斬破深淵黃金神鯨王展開） -->
+  <!-- ==================== 面板 ⑥：深淵制霸賀卷 ==================== -->
   <div id="victoryModal" class="modal-backdrop hidden">
-    <div class="washi-modal victory-scroll">
-      <div class="victory-seal">天下無雙</div>
-      <h2 class="victory-title">深淵制霸・斬破黃金神鯨王！</h2>
-      <p class="victory-sub">你以一桿孤舟與無雙居合刀法，斬破龍宮傳說之王，名震江戶四海！</p>
+    <div class="atelier-modal victory-modal">
+      <div class="victory-seal">星海無雙</div>
+      <h2 class="victory-title">斬破星海黃金神鯨王</h2>
       <div id="victoryStats" class="career-stats"></div>
       <div class="victory-actions">
-        <button id="btnContinueEndless" class="primary-hanko-btn">繼續無盡深海挑戰</button>
+        <button id="btnContinueEndless" class="primary-action-btn">繼續探索</button>
       </div>
     </div>
   </div>
 
-  <script src="js/fish_data.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/fish_art.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/fish_data.js?v=27"></script>
+  <script src="js/audio.js?v=27"></script>
+  <script src="js/fish_art.js?v=27"></script>
+  <script src="js/game.js?v=27"></script>
 </body>
 </html>

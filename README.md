@@ -91,18 +91,19 @@
   <tr>
     <td width="50%" valign="top">
       <div align="center">
-        <br/>
-        <h3>🎣 &nbsp; ⚔️ &nbsp; 🐋</h3>
-        <h3>⛩️ 委託 #05｜深海一桿：拋天狂斬</h3>
-        <sub><b>Sunset Cast — Ukiyo-e Iaido Fishing</b></sub><br/><br/>
-        <code>⛩️ 浮世繪居合</code> <code>🌊 5 大海域</code> <code>🐋 25 種圖鑑</code>
+        <img src="fishing/assets/fish/boss_moon_swordfish.png" width="58" alt="月影劍魚王" />
+        <img src="fishing/assets/sprites/hero_slash.png" width="58" alt="居合釣客" />
+        <img src="fishing/assets/fish/boss_cosmic_whale.png" width="66" alt="星海黃金神鯨王" />
+        <h3>⛩️ 委託 #05｜深海一桿：秘境居合錄</h3>
+        <sub><b>Sunset Cast: Chronicles — 1200m Abyss Iaido Fishing</b></sub><br/><br/>
+        <code>⛩️ 五境居合</code> <code>🌊 直潛 1200m</code> <code>🐋 30 種手繪圖鑑</code>
       </div>
       <br/>
-      <b>下潛閃魚 ➔ 上拉滿網 ➔ 拋向夕陽拔刀狂斬！</b>升級妖刀村正與天叢雲、觸發「奧義・斷海一閃」，直闖 950m 失落龍宮斬破深淵黃金神鯨王！
+      <b>一桿直潛 1200m 五大光影異界 ➔ 拋向夜空拔刀狂斬！</b>自由切換<b>疾風／雷切／時雨</b>三大居合流派、一鍵鍛造天叢雲神刀，奪齊五枚深淵印璽斬破<b>星海黃金神鯨王</b>！
       <br/><br/>
       <div align="center">
         <a href="https://7d84hkpy4g-sys.github.io/ai-games/fishing/"><b>🚪 直接開玩</b></a> &nbsp;｜&nbsp;
-        <a href="./fishing/README.md">📖 查看居合漁師卷軸</a>
+        <a href="./fishing/README.md">📖 查看秘境居合卷軸</a>
       </div>
     </td>
     <td width="50%" valign="top">
@@ -163,7 +164,7 @@
 | **#02** | [**黑心輪盤：違法對決**](./Roguelike/README.md) | Roguelite 賭局 · 1–4P | 7 種缺德道具、10 張違法規則卡、免伺服器連線亂鬥 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/Roguelike/) |
 | **#03** | [**別吞我！：河豚反擊戰**](./puff/README.md) | 深海反射動作 · 1P | 單指拖放爆刺彈飛鯊魚、貼身絕殺連撞、4 種變身神技 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/puff/) |
 | **#04** | [**昨天的我想殺我（ECHO）**](./snake/README.md) | 時空迴圈生存 · 1P | 15 秒收集能量、最多 9 個過去分身重播追殺、無敵衝刺 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/snake/) |
-| **#05** | [**深海一桿：拋天狂斬**](./fishing/README.md) | 浮世繪釣魚斬擊 · 1P | 下潛滿網＋拋天居合連斬、5 大海域霸主、25 種圖鑑稱號 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/fishing/) |
+| **#05** | [**深海一桿：秘境居合錄**](./fishing/README.md) | 異界釣魚斬擊 · 1P | 1200m 五大光影異界、3 大居合流派、30 種手繪萬魚圖鑑與 5 枚深淵印璽 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/fishing/) |
 | **#06** | [**迷宮陷阱師：深淵工坊**](./trap/README.md) | 物理機關塔防 · 1P | 即時改道建迷宮、7 種物理陷阱深淵秒殺、4 座地牢＋無盡突變 | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/trap/) |
 | **#07** | [**泡爆大冒險：茶香列島遠征記**](./bobo/README.md) | 泡泡龍平台冒險 · 1P | 吐泡連爆＋躍泡彈跳、3 枚可疊加古代技能核、雙島 10 區雙 BOSS | [▶ 開玩](https://7d84hkpy4g-sys.github.io/ai-games/bobo/) |
 

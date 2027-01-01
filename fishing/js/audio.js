@@ -10,11 +10,19 @@ window.FishingAudio = (() => {
   let sfxMuted = false;
   let bgmMuted = false;
   let currentPhase = 'idle';
+  let currentRealm = 'bamboo';
   let bgmTimer = null;
   let bgmStep = 0;
 
-  // 日本陽音階 (Yo Pentatonic: D E G A B) —— 明亮豪邁又不失和風韻味！
-  const YO_SCALE = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
+  // 各秘境專屬五聲／奇幻音階，讓 5 座秘境連聽覺氛圍都截然不同！
+  const REALM_SCALES = {
+    bamboo: [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77, 1174.66], // Yo 和風陽音階
+    forest: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],  // 溫暖大五聲
+    ruins:  [293.66, 329.63, 349.23, 440.0, 466.16, 587.33, 659.25, 698.46, 880.0, 932.33, 1174.66], // 平調子神祕深海
+    lava:   [220.0,  246.94, 261.63, 329.63, 349.23, 440.0, 493.88, 523.25, 659.25, 698.46, 880.0], // 陰音階熾烈戰意
+    void:   [293.66, 369.99, 440.0, 523.25, 554.37, 659.25, 739.99, 880.0, 1046.5, 1108.73, 1318.5], // 夢幻星海音階
+  };
+  const YO_SCALE = REALM_SCALES.bamboo;
   // 優雅的古箏循環樂句索引
   const IDLE_MELODY = [5, 7, 6, 5, 3, 5, 7, 8, 7, 5, 3, 2, 3, 5, 6, 5];
   const ACTION_MELODY = [5, 8, 7, 9, 8, 7, 5, 7, 8, 10, 9, 8, 7, 5, 6, 8];
@@ -87,8 +95,9 @@ window.FishingAudio = (() => {
         const isSky = currentPhase === 'sky';
         const isWater = currentPhase === 'diving' || currentPhase === 'reeling';
         const mel = isSky ? ACTION_MELODY : IDLE_MELODY;
+        const scale = REALM_SCALES[currentRealm] || YO_SCALE;
         const noteIdx = mel[bgmStep % mel.length];
-        const freq = YO_SCALE[noteIdx];
+        const freq = scale[noteIdx % scale.length];
 
         // 休止留白，保持和風古箏的餘韻而非吵雜連彈
         if (isSky || bgmStep % 2 === 0 || Math.random() < 0.65) {
@@ -96,7 +105,7 @@ window.FishingAudio = (() => {
         }
         // 低音三味線／太鼓穩定拍點
         if (bgmStep % 4 === 0) {
-          const bassFreq = YO_SCALE[bgmStep % 8 === 0 ? 0 : 3] * 0.5;
+          const bassFreq = scale[bgmStep % 8 === 0 ? 0 : 3] * 0.5;
           pluckKoto(bassFreq, isWater ? 0.05 : 0.09, isWater ? 340 : 1200);
           if (isSky) taikoHit(0.11);
         }
@@ -191,51 +200,58 @@ window.FishingAudio = (() => {
 
   function tone({ freq = 440, endFreq = null, type = 'sine', dur = 0.14, vol = 0.22, delay = 0 }) {
     if (sfxMuted) return;
-    const ac = ensure();
-    if (!ac) return;
-    const t = ac.currentTime + delay;
-    const osc = ac.createOscillator();
-    const g = ac.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g);
-    g.connect(sfxMaster);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
+    try {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(sfxMaster);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch {}
   }
 
   function noise({ dur = 0.16, vol = 0.18, freq = 1000, type = 'bandpass', delay = 0 }) {
     if (sfxMuted) return;
-    const ac = ensure();
-    if (!ac) return;
-    const t = ac.currentTime + delay;
-    const len = Math.floor(ac.sampleRate * dur);
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.3);
-    }
-    const src = ac.createBufferSource();
-    src.buffer = buf;
-    const flt = ac.createBiquadFilter();
-    flt.type = type;
-    flt.frequency.setValueAtTime(freq, t);
-    const g = ac.createGain();
-    g.gain.setValueAtTime(vol, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(flt);
-    flt.connect(g);
-    g.connect(sfxMaster);
-    src.start(t);
+    try {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime + delay;
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.3);
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const flt = ac.createBiquadFilter();
+      flt.type = type;
+      flt.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(sfxMaster);
+      src.start(t);
+    } catch {}
   }
 
   return {
     ensure,
     setPhase,
+    setRealm(realmId) {
+      if (REALM_SCALES[realmId]) currentRealm = realmId;
+    },
     setMuted,
     isMuted,
     setSfxMuted,
@@ -342,6 +358,12 @@ window.FishingAudio = (() => {
     newDiscovery() {
       [587.33, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
         tone({ freq: f, type: 'triangle', dur: 0.26, vol: 0.2, delay: i * 0.06 });
+      });
+    },
+    sealUnlock() {
+      tone({ freq: 130, endFreq: 42, type: 'sine', dur: 0.5, vol: 0.36 });
+      [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        tone({ freq: f, type: 'triangle', dur: 0.38, vol: 0.2, delay: 0.08 + i * 0.075 });
       });
     },
   };
